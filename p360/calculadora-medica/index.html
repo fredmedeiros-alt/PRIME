@@ -1,0 +1,899 @@
+<title>Calculadora Clínica P360</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#f4f6f5; --surface:#ffffff; --surface-2:#eef2f1;
+  --ink:#16202b; --ink-2:#48585c; --ink-3:#7c8b8d;
+  --line:#d6dedc; --line-2:#e7ecea;
+  --accent:#0d6a68; --accent-ink:#0a4f4e; --accent-wash:#e2eeed;
+  --ok:#2f6b45; --ok-wash:#e5efe8;
+  --warn:#8f6412; --warn-wash:#f6eeda;
+  --crit:#a5342c; --crit-wash:#f7e6e3;
+  --shadow:0 1px 2px rgba(22,32,43,.05), 0 8px 24px -16px rgba(22,32,43,.28);
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1518; --surface:#161e22; --surface-2:#1d2529;
+    --ink:#e7edea; --ink-2:#a4b3b3; --ink-3:#7d8c8d;
+    --line:#2a3438; --line-2:#222b2f;
+    --accent:#55b8ae; --accent-ink:#8ad4cb; --accent-wash:#16302f;
+    --ok:#71b98c; --ok-wash:#172a1f;
+    --warn:#d6a850; --warn-wash:#2b2313;
+    --crit:#e0857b; --crit-wash:#2e1a18;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1518; --surface:#161e22; --surface-2:#1d2529;
+  --ink:#e7edea; --ink-2:#a4b3b3; --ink-3:#7d8c8d;
+  --line:#2a3438; --line-2:#222b2f;
+  --accent:#55b8ae; --accent-ink:#8ad4cb; --accent-wash:#16302f;
+  --ok:#71b98c; --ok-wash:#172a1f;
+  --warn:#d6a850; --warn-wash:#2b2313;
+  --crit:#e0857b; --crit-wash:#2e1a18;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+/* ---------- cabeçalho ---------- */
+.top{border-bottom:1px solid var(--line);background:var(--surface)}
+.top-in{max-width:1180px;margin:0 auto;padding:14px 22px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.mark{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em}
+.mark span{color:var(--accent);font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:.02em}
+.caveat{font-size:12.5px;color:var(--ink-2);margin-left:auto;max-width:46ch;text-align:right;line-height:1.4}
+
+/* ---------- casca ---------- */
+.shell{max-width:1180px;margin:0 auto;padding:22px;display:grid;grid-template-columns:264px minmax(0,1fr);gap:22px;align-items:start}
+.rail{position:sticky;top:22px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);overflow:hidden}
+.search-wrap{padding:10px;border-bottom:1px solid var(--line-2)}
+input[type=search]{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:7px 9px}
+input[type=search]::placeholder{color:var(--ink-3)}
+.rail-list{max-height:calc(100vh - 150px);overflow-y:auto;padding:6px 0 10px}
+.grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding:14px 14px 6px}
+.nav-btn{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--ink-2);background:none;border:0;border-left:2px solid transparent;padding:6px 14px;cursor:pointer}
+.nav-btn:hover{color:var(--ink);background:var(--surface-2)}
+.nav-btn[aria-current=true]{color:var(--accent-ink);border-left-color:var(--accent);background:var(--accent-wash);font-weight:500}
+.empty-nav{padding:10px 14px;font-size:13px;color:var(--ink-3)}
+
+/* ---------- folha ---------- */
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:26px 28px 22px;min-width:0}
+.sheet h1{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.sheet-sub{font-size:13.5px;color:var(--ink-2);margin:6px 0 0;max-width:66ch}
+
+/* faixa de resultado */
+.band{margin:20px 0 4px;border:1px solid var(--line);border-left:4px solid var(--ink-3);border-radius:5px;background:var(--surface-2);padding:16px 18px}
+.band.ok{border-left-color:var(--ok);background:var(--ok-wash)}
+.band.warn{border-left-color:var(--warn);background:var(--warn-wash)}
+.band.crit{border-left-color:var(--crit);background:var(--crit-wash)}
+.band.info{border-left-color:var(--accent);background:var(--accent-wash)}
+.band-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.band-val{font-family:var(--mono);font-size:38px;font-weight:500;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.band-unit{font-family:var(--mono);font-size:15px;color:var(--ink-2)}
+.band-name{font-size:13px;color:var(--ink-2);margin-top:7px}
+.pill{margin-left:auto;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor;border-radius:100px;padding:3px 10px;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.crit{color:var(--crit)} .pill.info{color:var(--accent-ink)}
+.band.pending{background:var(--surface-2);border-left-color:var(--line)}
+.pending-t{font-family:var(--serif);font-size:19px;color:var(--ink-2)}
+.pending-l{font-family:var(--mono);font-size:13px;color:var(--ink);margin-top:6px}
+
+/* régua de faixas */
+.ruler{margin-top:16px}
+.ruler-track{display:flex;height:7px;border-radius:100px;overflow:hidden;background:var(--line-2)}
+.ruler-seg{height:100%}
+.ruler-seg.ok{background:var(--ok)} .ruler-seg.warn{background:var(--warn)}
+.ruler-seg.crit{background:var(--crit)} .ruler-seg.info{background:var(--accent)}
+.ruler-seg.mute{background:var(--line)}
+.ruler-mark{position:relative;height:12px}
+.ruler-mark i{position:absolute;top:-2px;width:2px;height:13px;background:var(--ink);transform:translateX(-1px)}
+.ruler-labels{display:flex;font-family:var(--mono);font-size:10px;color:var(--ink-3);gap:2px}
+.ruler-labels span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:3px}
+
+/* detalhes e notas */
+.detail{margin:14px 0 0;display:grid;gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
+.detail div{display:flex;justify-content:space-between;gap:14px;background:var(--surface);padding:7px 12px;font-size:13.5px}
+.detail dt{color:var(--ink-2)}
+.detail dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.notes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.notes li{font-size:13px;color:var(--ink-2);padding-left:15px;position:relative;line-height:1.45}
+.notes li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:100px;background:var(--accent);opacity:.65}
+
+/* campos */
+.fields-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:26px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line-2)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px 18px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f label{font-size:13px;color:var(--ink-2);font-weight:500}
+.f label em{font-style:normal;font-family:var(--mono);color:var(--ink-3);font-size:11.5px}
+.f input,.f select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+.f input{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.f input:focus,.f select:focus{border-color:var(--accent)}
+.f .hint{font-size:11.5px;color:var(--ink-3);line-height:1.35}
+.crit-list{display:grid;border-top:1px solid var(--line-2)}
+.crit-row{display:flex;align-items:center;gap:16px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.crit-row label{flex:1;min-width:0;font-size:13.5px;color:var(--ink);font-weight:400;line-height:1.35}
+.crit-row select{flex:0 0 auto;width:auto;min-width:132px;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+.crit-row select:focus{border-color:var(--accent)}
+.crit-row select[data-on="1"]{border-color:var(--accent);background:var(--accent-wash);color:var(--accent-ink);font-weight:500}
+
+/* rodapé da folha */
+.origin{margin-top:24px;padding-top:14px;border-top:1px solid var(--line-2);display:grid;gap:8px}
+.formula{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);overflow-x:auto;white-space:pre;padding-bottom:2px}
+.source{font-size:12px;color:var(--ink-3)}
+.acts{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+button.act{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 13px;cursor:pointer}
+button.act:hover{border-color:var(--accent);color:var(--accent-ink)}
+.act-note{font-size:12.5px;color:var(--ink-3)}
+.resumo{margin-top:12px;width:100%;font-family:var(--mono);font-size:12.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:11px;min-height:112px;resize:vertical;line-height:1.5}
+.foot{max-width:1180px;margin:0 auto;padding:4px 22px 40px;font-size:12px;color:var(--ink-3);line-height:1.5;max-width:min(1180px,100%)}
+.foot b{color:var(--ink-2);font-weight:500}
+
+@media (max-width:880px){
+  .shell{grid-template-columns:1fr;padding:14px}
+  .rail{position:static}
+  .rail-list{max-height:230px}
+  .sheet{padding:20px 17px 18px}
+  .band-val{font-size:31px}
+  .caveat{text-align:left;margin-left:0}
+  .crit-row{align-items:flex-start;flex-wrap:wrap;gap:7px}
+  .crit-row select{min-width:118px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="mark">Calculadora Clínica <span>P360</span></div>
+    <p class="caveat">Apoio ao cálculo à beira do leito. Confira unidades e valores antes de usar; nenhuma saída substitui julgamento clínico.</p>
+  </div>
+</header>
+
+<main class="shell">
+  <nav class="rail" aria-label="Calculadoras">
+    <div class="search-wrap">
+      <input type="search" id="q" placeholder="Buscar (ex.: sódio, TFG, Wells)" aria-label="Buscar calculadora">
+    </div>
+    <div class="rail-list" id="nav"></div>
+  </nav>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+</main>
+
+<p class="foot"><b>Sobre as fórmulas.</b> Cada calculadora declara a expressão usada e a referência de origem no pé da folha. Quando um campo obrigatório está vazio, a faixa de resultado nomeia o que falta em vez de estimar — nenhum valor é preenchido por conta própria. Escores dependentes de versão (MELD, SOFA) indicam a versão implementada.</p>
+
+<script>
+"use strict";
+var num = function(x){ if(x===undefined||x===null) return NaN; var s=String(x).trim().replace(",","."); return s===""?NaN:Number(s); };
+var r1=function(x){return Math.round(x*10)/10;}, r2=function(x){return Math.round(x*100)/100;};
+var fmt=function(x,d){ if(!isFinite(x)) return "—"; return x.toFixed(d===undefined?1:d).replace(".",","); };
+
+/* fator de água corporal total */
+var TBW=[{v:"0.6",label:"Homem, < 65 anos (0,60)"},{v:"0.5",label:"Homem, ≥ 65 anos (0,50)"},
+         {v:"0.5f",label:"Mulher, < 65 anos (0,50)"},{v:"0.45",label:"Mulher, ≥ 65 anos (0,45)"}];
+var tbwF=function(s){ return s==="0.5f"?0.5:num(s); };
+var sexo=[{v:"m",label:"Masculino"},{v:"f",label:"Feminino"}];
+var sn=function(n){return [{v:"0",label:"Não"},{v:String(n),label:"Sim  +"+String(n).replace(".",",")}];};
+var sum=function(v,keys){ var t=0; keys.forEach(function(k){ t+=num(v[k])||0; }); return t; };
+
+var CALCS=[
+/* ============ ANTROPOMETRIA E FUNÇÃO RENAL ============ */
+{
+  id:"imc", grupo:"Antropometria e função renal", nome:"IMC", busca:"imc massa corporal obesidade peso",
+  sub:"Índice de massa corporal com a classificação da Organização Mundial da Saúde.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"alt",label:"Altura",u:"cm",req:1}],
+  formula:"IMC = peso (kg) ÷ altura (m)²",
+  fonte:"Classificação de sobrepeso e obesidade — OMS.",
+  calc:function(v){
+    var p=num(v.peso), a=num(v.alt)/100, imc=p/(a*a);
+    var f=[[18.5,"Baixo peso","warn"],[25,"Eutrófico","ok"],[30,"Sobrepeso","warn"],[35,"Obesidade grau I","crit"],[40,"Obesidade grau II","crit"],[99,"Obesidade grau III","crit"]];
+    var hit=f.find(function(x){return imc<x[0];})||f[5];
+    return {valor:fmt(imc,1), unidade:"kg/m²", rotulo:"Índice de massa corporal", interp:hit[1], sev:hit[2],
+      regua:{min:14,max:45,faixas:[[18.5,"< 18,5","warn"],[25,"18,5–24,9","ok"],[30,"25–29,9","warn"],[35,"30–34,9","crit"],[40,"35–39,9","crit"],[45,"≥ 40","crit"]], valor:imc},
+      notas:["O IMC não distingue massa magra de massa gorda nem avalia distribuição de gordura; em edema, ascite ou grande massa muscular perde acurácia."]};
+  }
+},
+{
+  id:"sc", grupo:"Antropometria e função renal", nome:"Superfície corporal", busca:"superficie corporal asc bsa mosteller dubois quimioterapia",
+  sub:"Área de superfície corporal por Mosteller e DuBois — base para dose de quimioterápicos e índice cardíaco.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"alt",label:"Altura",u:"cm",req:1}],
+  formula:"Mosteller: √(altura cm × peso kg ÷ 3600)\nDuBois:    0,007184 × altura^0,725 × peso^0,425",
+  fonte:"Mosteller RD, N Engl J Med 1987; DuBois D & DuBois EF, Arch Intern Med 1916.",
+  calc:function(v){
+    var p=num(v.peso), a=num(v.alt);
+    var mo=Math.sqrt(a*p/3600), du=0.007184*Math.pow(a,0.725)*Math.pow(p,0.425);
+    return {valor:fmt(mo,2), unidade:"m²", rotulo:"Superfície corporal (Mosteller)", interp:"Calculado", sev:"info",
+      detalhe:[{l:"DuBois",v:fmt(du,2)+" m²"},{l:"Diferença entre métodos",v:fmt(Math.abs(mo-du),2)+" m²"}],
+      notas:["Mosteller é a fórmula usual em oncologia por simplicidade; mantenha o mesmo método ao longo do tratamento de um paciente."]};
+  }
+},
+{
+  id:"pesos", grupo:"Antropometria e função renal", nome:"Peso ideal e ajustado", busca:"peso ideal ajustado devine magro predito ventilacao volume corrente",
+  sub:"Peso predito de Devine e peso ajustado — referência para dose de fármacos hidrofílicos e volume corrente na ventilação.",
+  campos:[{k:"sexo",label:"Sexo",tipo:"sel",op:sexo},{k:"alt",label:"Altura",u:"cm",req:1},{k:"peso",label:"Peso atual",u:"kg",req:1}],
+  formula:"Homem:  50,0 + 0,91 × (altura cm − 152,4)\nMulher: 45,5 + 0,91 × (altura cm − 152,4)\nAjustado = ideal + 0,4 × (atual − ideal)",
+  fonte:"Devine BJ, Drug Intell Clin Pharm 1974. Volume corrente protetor: ARDSNet, N Engl J Med 2000.",
+  calc:function(v){
+    var a=num(v.alt), p=num(v.peso);
+    var pi=(v.sexo==="f"?45.5:50)+0.91*(a-152.4);
+    if(pi<25) pi=NaN;
+    var aj=pi+0.4*(p-pi), pc=p/pi*100;
+    return {valor:fmt(pi,1), unidade:"kg", rotulo:"Peso predito (ideal)", interp:isFinite(pc)?fmt(pc,0)+"% do predito":"—", sev:pc>120?"warn":"info",
+      detalhe:[{l:"Peso ajustado",v:fmt(aj,1)+" kg"},{l:"Volume corrente 6 mL/kg predito",v:fmt(pi*6,0)+" mL"},{l:"Volume corrente 8 mL/kg predito",v:fmt(pi*8,0)+" mL"}],
+      notas:["Use o peso predito (não o atual) para programar volume corrente.","Peso ajustado é a referência habitual para aminoglicosídeos e heparina não fracionada em obesidade; peso atual, para enoxaparina em dose terapêutica.","A fórmula perde sentido abaixo de ~152 cm de altura — confira o resultado."]};
+  }
+},
+{
+  id:"cg", grupo:"Antropometria e função renal", nome:"Cockcroft-Gault", busca:"cockcroft gault clearance creatinina depuracao dose renal",
+  sub:"Depuração estimada de creatinina — a referência de bula para ajuste de dose de vários fármacos.",
+  campos:[{k:"sexo",label:"Sexo",tipo:"sel",op:sexo},{k:"idade",label:"Idade",u:"anos",req:1},
+          {k:"peso",label:"Peso a usar",u:"kg",req:1,hint:"Peso ajustado se IMC ≥ 30; peso atual nos demais casos."},
+          {k:"cr",label:"Creatinina sérica",u:"mg/dL",req:1}],
+  formula:"ClCr = [(140 − idade) × peso] ÷ (72 × creatinina)   × 0,85 se feminino",
+  fonte:"Cockcroft DW & Gault MH, Nephron 1976.",
+  calc:function(v){
+    var cl=((140-num(v.idade))*num(v.peso))/(72*num(v.cr));
+    if(v.sexo==="f") cl*=0.85;
+    var f=[[15,"Muito reduzida","crit"],[30,"Reduzida","crit"],[50,"Moderadamente reduzida","warn"],[80,"Discretamente reduzida","warn"],[999,"Preservada","ok"]];
+    var hit=f.find(function(x){return cl<x[0];});
+    return {valor:fmt(cl,0), unidade:"mL/min", rotulo:"Depuração de creatinina estimada", interp:hit[1], sev:hit[2],
+      regua:{min:0,max:120,faixas:[[15,"< 15","crit"],[30,"15–29","crit"],[50,"30–49","warn"],[80,"50–79","warn"],[120,"≥ 80","ok"]],valor:cl},
+      notas:["Não é ajustada para superfície corporal: é a estimativa correta para ajuste posológico segundo a bula.","Inválida em creatinina instável (lesão renal aguda), massa muscular muito reduzida ou amputações."]};
+  }
+},
+{
+  id:"ckdepi", grupo:"Antropometria e função renal", nome:"CKD-EPI 2021", busca:"ckd epi tfg taxa filtracao glomerular estadiamento doenca renal cronica",
+  sub:"Taxa de filtração glomerular estimada pela equação de 2021, sem termo de raça — para estadiamento da doença renal crônica.",
+  campos:[{k:"sexo",label:"Sexo",tipo:"sel",op:sexo},{k:"idade",label:"Idade",u:"anos",req:1},{k:"cr",label:"Creatinina sérica",u:"mg/dL",req:1}],
+  formula:"TFGe = 142 × min(Cr/κ,1)^α × max(Cr/κ,1)^−1,200 × 0,9938^idade × 1,012 (se feminino)\nκ = 0,7 (F) ou 0,9 (M);  α = −0,241 (F) ou −0,302 (M)",
+  fonte:"Inker LA et al., N Engl J Med 2021. Estágios: KDIGO 2012.",
+  calc:function(v){
+    var fem=v.sexo==="f", cr=num(v.cr), k=fem?0.7:0.9, al=fem?-0.241:-0.302;
+    var e=142*Math.pow(Math.min(cr/k,1),al)*Math.pow(Math.max(cr/k,1),-1.200)*Math.pow(0.9938,num(v.idade))*(fem?1.012:1);
+    var f=[[15,"G5 — falência renal","crit"],[30,"G4 — redução grave","crit"],[45,"G3b — redução moderada a grave","warn"],[60,"G3a — redução leve a moderada","warn"],[90,"G2 — redução leve","warn"],[999,"G1 — normal ou alta","ok"]];
+    var hit=f.find(function(x){return e<x[0];});
+    return {valor:fmt(e,0), unidade:"mL/min/1,73 m²", rotulo:"Taxa de filtração glomerular estimada", interp:hit[1], sev:hit[2],
+      regua:{min:0,max:120,faixas:[[15,"G5","crit"],[30,"G4","crit"],[45,"G3b","warn"],[60,"G3a","warn"],[90,"G2","warn"],[120,"G1","ok"]],valor:e},
+      notas:["Estadiar doença renal crônica exige TFGe alterada por ≥ 3 meses, somada à albuminúria.","Para ajuste de dose de fármacos, prefira Cockcroft-Gault ou desindexe este valor pela superfície corporal do paciente."]};
+  }
+},
+
+/* ============ HIDROELETROLÍTICO E ÁCIDO-BASE ============ */
+{
+  id:"nacorr", grupo:"Hidroeletrolítico e ácido-base", nome:"Sódio corrigido (hiperglicemia)", busca:"sodio corrigido glicemia pseudo hiponatremia katz hillier cetoacidose",
+  sub:"Sódio esperado após correção da hiperglicemia — distingue hiponatremia verdadeira da diluição osmótica.",
+  campos:[{k:"na",label:"Sódio medido",u:"mEq/L",req:1},{k:"gli",label:"Glicemia",u:"mg/dL",req:1}],
+  formula:"Katz:    Na + 1,6 × (glicemia − 100) ÷ 100\nHillier: Na + 2,4 × (glicemia − 100) ÷ 100",
+  fonte:"Katz MA, N Engl J Med 1973; Hillier TA et al., Am J Med 1999.",
+  calc:function(v){
+    var na=num(v.na), g=num(v.gli), k=na+1.6*(g-100)/100, h=na+2.4*(g-100)/100;
+    var sev=k<130?"crit":(k<135?"warn":(k>145?"warn":"ok"));
+    var it=k<135?"Hiponatremia verdadeira":(k>145?"Hipernatremia":"Sódio corrigido normal");
+    return {valor:fmt(k,1), unidade:"mEq/L", rotulo:"Sódio corrigido (Katz)", interp:it, sev:sev,
+      detalhe:[{l:"Correção de Hillier",v:fmt(h,1)+" mEq/L"},{l:"Excesso glicêmico",v:fmt(g-100,0)+" mg/dL"}],
+      notas:["Hillier ajusta melhor em glicemia acima de 400 mg/dL.","Na cetoacidose e no estado hiperglicêmico, o sódio sobe conforme a glicemia cai — reavalie a cada controle."]};
+  }
+},
+{
+  id:"ag", grupo:"Hidroeletrolítico e ácido-base", nome:"Ânion gap e delta-delta", busca:"anion gap ancoro acidose metabolica delta albumina bicarbonato",
+  sub:"Ânion gap com correção pela albumina e razão delta-delta para achar distúrbios ácido-base sobrepostos.",
+  campos:[{k:"na",label:"Sódio",u:"mEq/L",req:1},{k:"cl",label:"Cloro",u:"mEq/L",req:1},
+          {k:"hco3",label:"Bicarbonato",u:"mEq/L",req:1},{k:"alb",label:"Albumina",u:"g/dL",hint:"Opcional. Cada 1 g/dL abaixo de 4,0 mascara ~2,5 mEq/L de ânion gap."}],
+  formula:"AG = Na − (Cl + HCO₃)\nAG corrigido = AG + 2,5 × (4,0 − albumina)\nDelta-delta = (AG − 12) ÷ (24 − HCO₃)",
+  fonte:"Figge J et al., Crit Care Med 1998; Rastegar A, J Am Soc Nephrol 2007.",
+  calc:function(v){
+    var na=num(v.na), cl=num(v.cl), hco3=num(v.hco3), alb=num(v.alb);
+    var ag=na-cl-hco3, agc=isFinite(alb)?ag+2.5*(4-alb):NaN, use=isFinite(agc)?agc:ag;
+    var dd=(use-12)/(24-hco3);
+    var sev=use>16?"crit":(use<8?"warn":"ok");
+    var it=use>16?"Ânion gap elevado":(use<8?"Ânion gap baixo":"Ânion gap normal");
+    var det=[]; if(isFinite(agc)) det.push({l:"AG corrigido pela albumina",v:fmt(agc,1)+" mEq/L"});
+    var notas=[];
+    if(isFinite(dd) && hco3<24 && use>12){
+      var t = dd<0.4?"acidose metabólica hiperclorêmica predominante":
+              dd<1?"acidose de ânion gap alto somada a acidose hiperclorêmica":
+              dd<=2?"acidose metabólica de ânion gap alto isolada":
+              "acidose de ânion gap alto com alcalose metabólica ou acidose respiratória crônica associada";
+      det.push({l:"Razão delta-delta",v:fmt(dd,2)});
+      notas.push("Delta-delta de "+fmt(dd,2)+" sugere "+t+".");
+    }
+    if(!isFinite(alb)) notas.push("Sem albumina, o ânion gap pode estar subestimado em hipoalbuminemia — comum em paciente crítico.");
+    notas.push("Referência de 8 a 12 mEq/L para o cálculo sem potássio.");
+    return {valor:fmt(ag,1), unidade:"mEq/L", rotulo:"Ânion gap (sem potássio)", interp:it, sev:sev,
+      regua:{min:0,max:30,faixas:[[8,"< 8","warn"],[12,"8–12","ok"],[16,"12–16","warn"],[30,"> 16","crit"]],valor:use},
+      detalhe:det, notas:notas};
+  }
+},
+{
+  id:"osm", grupo:"Hidroeletrolítico e ácido-base", nome:"Osmolaridade e gap osmolar", busca:"osmolaridade gap osmolar intoxicacao metanol etilenoglicol etanol",
+  sub:"Osmolaridade calculada e diferença em relação à medida — rastreio de álcoois tóxicos.",
+  campos:[{k:"na",label:"Sódio",u:"mEq/L",req:1},{k:"gli",label:"Glicemia",u:"mg/dL",req:1},
+          {k:"ur",label:"Ureia",u:"mg/dL",req:1,hint:"Ureia, não nitrogênio ureico (BUN)."},
+          {k:"med",label:"Osmolalidade medida",u:"mOsm/kg",hint:"Opcional — sem ela, só a osmolaridade calculada é exibida."}],
+  formula:"Osm calculada = 2 × Na + glicemia ÷ 18 + ureia ÷ 6\nGap osmolar = medida − calculada",
+  fonte:"Kruse JA & Cadnapaphornchai P, Crit Care Clin 1994. Divisor 6 converte ureia em nitrogênio ureico (BUN = ureia ÷ 2,14).",
+  calc:function(v){
+    var na=num(v.na), c=2*na+num(v.gli)/18+num(v.ur)/6, m=num(v.med);
+    var gap=m-c, tem=isFinite(gap);
+    var sev=tem?(gap>20?"crit":(gap>10?"warn":"ok")):"info";
+    var it=tem?(gap>20?"Gap osmolar muito elevado":(gap>10?"Gap osmolar elevado":"Gap osmolar normal")):"Osmolaridade calculada";
+    var det=[]; var notas=[];
+    if(tem){ det.push({l:"Gap osmolar",v:fmt(gap,1)+" mOsm/kg"});
+      if(gap>10) notas.push("Gap acima de 10 mOsm/kg com acidose de ânion gap alto sugere metanol ou etilenoglicol; sem acidose, considere etanol, isopropanol, manitol ou contraste.");
+    } else notas.push("Informe a osmolalidade medida para obter o gap osmolar — o rastreio de álcoois tóxicos depende dela.");
+    notas.push("Gap osmolar normal não exclui intoxicação precoce ou tardia: no metanol, o gap cai conforme o ácido fórmico se acumula.");
+    return {valor:fmt(c,1), unidade:"mOsm/L", rotulo:"Osmolaridade calculada", interp:it, sev:sev, detalhe:det, notas:notas};
+  }
+},
+{
+  id:"cacorr", grupo:"Hidroeletrolítico e ácido-base", nome:"Cálcio corrigido", busca:"calcio corrigido albumina hipocalcemia ionico",
+  sub:"Cálcio total ajustado à albumina, quando o cálcio iônico não está disponível.",
+  campos:[{k:"ca",label:"Cálcio total",u:"mg/dL",req:1},{k:"alb",label:"Albumina",u:"g/dL",req:1}],
+  formula:"Ca corrigido = Ca total + 0,8 × (4,0 − albumina)",
+  fonte:"Payne RB et al., BMJ 1973.",
+  calc:function(v){
+    var c=num(v.ca)+0.8*(4-num(v.alb));
+    var sev=c<8.5?"crit":(c>10.5?"warn":"ok"), it=c<8.5?"Hipocalcemia":(c>10.5?"Hipercalcemia":"Cálcio normal");
+    return {valor:fmt(c,2), unidade:"mg/dL", rotulo:"Cálcio corrigido", interp:it, sev:sev,
+      regua:{min:6,max:14,faixas:[[8.5,"< 8,5","crit"],[10.5,"8,5–10,5","ok"],[14,"> 10,5","warn"]],valor:c},
+      notas:["A correção tem desempenho ruim em doença renal crônica, paciente crítico e distúrbio ácido-base: nesses casos meça o cálcio iônico.","Acidose eleva e alcalose reduz a fração iônica sem mudar o cálcio total."]};
+  }
+},
+{
+  id:"agua", grupo:"Hidroeletrolítico e ácido-base", nome:"Déficit de água livre", busca:"deficit agua livre hipernatremia reposicao act",
+  sub:"Água livre necessária para levar o sódio ao alvo na hipernatremia, com o ritmo máximo de queda.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"tbw",label:"Água corporal total",tipo:"sel",op:TBW},
+          {k:"na",label:"Sódio atual",u:"mEq/L",req:1},{k:"alvo",label:"Sódio alvo",u:"mEq/L",req:1,valor:"140"}],
+  formula:"ACT = fator × peso\nDéficit de água (L) = ACT × (Na atual ÷ Na alvo − 1)",
+  fonte:"Adrogué HJ & Madias NE, N Engl J Med 2000; ritmo de correção: Sterns RH, N Engl J Med 2015.",
+  calc:function(v){
+    var act=tbwF(v.tbw)*num(v.peso), na=num(v.na), alvo=num(v.alvo);
+    var d=act*(na/alvo-1), queda=na-alvo, h=queda/0.5;
+    var sev=na>=160?"crit":(na>145?"warn":"ok");
+    return {valor:fmt(d,2), unidade:"L", rotulo:"Déficit de água livre até o alvo", interp:na>145?("Hipernatremia de "+fmt(na,0)+" mEq/L"):"Sódio dentro da faixa", sev:sev,
+      detalhe:[{l:"Água corporal total estimada",v:fmt(act,1)+" L"},{l:"Queda de sódio pretendida",v:fmt(queda,1)+" mEq/L"},{l:"Tempo mínimo a 0,5 mEq/L/h",v:queda>0?fmt(h,0)+" h":"—"},{l:"Reposição inicial em 24 h (máx. 10 mEq/L)",v:queda>0?fmt(act*(na/Math.max(alvo,na-10)-1),2)+" L":"—"}],
+      notas:["Limite a queda a 0,5 mEq/L/h e 10 a 12 mEq/L em 24 h — exceção para hipernatremia aguda (< 48 h), que tolera correção mais rápida.","O déficit ignora perdas contínuas (renais, digestivas, insensíveis): some-as ao volume diário.","Reavalie o sódio a cada 4 a 6 horas; a fórmula é ponto de partida, não prescrição fechada."]};
+  }
+},
+{
+  id:"am", grupo:"Hidroeletrolítico e ácido-base", nome:"Adrogué-Madias", busca:"adrogue madias sodio infusao salina hipertonica hiponatremia variacao",
+  sub:"Variação esperada do sódio sérico por litro de solução infundida — planejamento da correção da disnatremia.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"tbw",label:"Água corporal total",tipo:"sel",op:TBW},
+          {k:"na",label:"Sódio sérico atual",u:"mEq/L",req:1},
+          {k:"sol",label:"Solução",tipo:"sel",op:[{v:"513",label:"NaCl 3% — 513 mEq/L"},{v:"154",label:"NaCl 0,9% — 154 mEq/L"},{v:"130",label:"Ringer lactato — 130 mEq/L"},{v:"77",label:"NaCl 0,45% — 77 mEq/L"},{v:"0",label:"Glicose 5% — 0 mEq/L"}]},
+          {k:"kinf",label:"Potássio adicionado à solução",u:"mEq/L",valor:"0",hint:"Conta junto com o sódio na tonicidade efetiva."},
+          {k:"vol",label:"Volume a infundir",u:"mL",hint:"Opcional — projeta a variação total desse volume."}],
+  formula:"ΔNa por litro = (Na infusato + K infusato − Na sérico) ÷ (ACT + 1)",
+  fonte:"Adrogué HJ & Madias NE, N Engl J Med 2000.",
+  calc:function(v){
+    var act=tbwF(v.tbw)*num(v.peso), na=num(v.na);
+    var d=(num(v.sol)+(num(v.kinf)||0)-na)/(act+1);
+    var vol=num(v.vol), det=[{l:"Água corporal total estimada",v:fmt(act,1)+" L"}];
+    if(isFinite(vol)&&vol>0){ det.push({l:"Variação com "+fmt(vol,0)+" mL",v:(d*vol/1000>0?"+":"")+fmt(d*vol/1000,1)+" mEq/L"});
+      det.push({l:"Sódio projetado",v:fmt(na+d*vol/1000,1)+" mEq/L"}); }
+    if(d>0) det.push({l:"Volume para subir 1 mEq/L",v:fmt(1000/d,0)+" mL"});
+    return {valor:(d>0?"+":"")+fmt(d,2), unidade:"mEq/L por litro", rotulo:"Variação esperada do sódio sérico", interp:d>0?"Solução eleva o sódio":(d<0?"Solução reduz o sódio":"Solução isotônica ao paciente"), sev:"info",
+      detalhe:det,
+      notas:["A fórmula é um sistema fechado: não considera diurese, perdas contínuas nem aquarese — costuma subestimar a subida quando a causa da hiponatremia é revertida.","Alvo usual na hiponatremia crônica: até 8 mEq/L em 24 h (4 a 6 mEq/L se alto risco de desmielinização osmótica).","Em sintoma neurológico grave, o passo inicial é bolus de NaCl 3% (100 mL, repetível), não infusão contínua guiada por fórmula.","Dose o sódio a cada 2 a 4 horas durante a correção ativa."]};
+  }
+},
+{
+  id:"defna", grupo:"Hidroeletrolítico e ácido-base", nome:"Déficit de sódio", busca:"deficit sodio hiponatremia reposicao nacl",
+  sub:"Sódio total a repor para alcançar o alvo, e o volume equivalente de NaCl 3% e 0,9%.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"tbw",label:"Água corporal total",tipo:"sel",op:TBW},
+          {k:"na",label:"Sódio atual",u:"mEq/L",req:1},{k:"alvo",label:"Sódio alvo",u:"mEq/L",req:1,valor:"130"}],
+  formula:"Déficit (mEq) = ACT × (Na alvo − Na atual)",
+  fonte:"Sterns RH, N Engl J Med 2015.",
+  calc:function(v){
+    var act=tbwF(v.tbw)*num(v.peso), d=act*(num(v.alvo)-num(v.na));
+    return {valor:fmt(d,0), unidade:"mEq", rotulo:"Déficit de sódio até o alvo", interp:d>0?"Reposição indicada":"Sem déficit pelo alvo informado", sev:d>0?"warn":"ok",
+      detalhe:[{l:"Água corporal total estimada",v:fmt(act,1)+" L"},{l:"Equivalente em NaCl 3% (513 mEq/L)",v:d>0?fmt(d/513*1000,0)+" mL":"—"},{l:"Equivalente em NaCl 0,9% (154 mEq/L)",v:d>0?fmt(d/154*1000,0)+" mL":"—"}],
+      notas:["Serve para dimensionar a dose total; o ritmo se planeja pelo Adrogué-Madias e se confere com sódio seriado.","Não subtrai as perdas urinárias em curso — na aquarese, o sódio sobe mais rápido que o previsto."]};
+  }
+},
+{
+  id:"fena", grupo:"Hidroeletrolítico e ácido-base", nome:"FENa e FEUreia", busca:"fena fracao excrecao sodio ureia pre renal nta lesao renal aguda",
+  sub:"Frações de excreção de sódio e de ureia — diferenciam azotemia pré-renal de necrose tubular aguda.",
+  campos:[{k:"una",label:"Sódio urinário",u:"mEq/L",req:1},{k:"pna",label:"Sódio plasmático",u:"mEq/L",req:1},
+          {k:"ucr",label:"Creatinina urinária",u:"mg/dL",req:1},{k:"pcr",label:"Creatinina plasmática",u:"mg/dL",req:1},
+          {k:"uur",label:"Ureia urinária",u:"mg/dL",hint:"Opcional — habilita a FEUreia, preferida em uso de diurético."},
+          {k:"pur",label:"Ureia plasmática",u:"mg/dL"}],
+  formula:"FENa    = (Na urinário × Cr plasmática) ÷ (Na plasmático × Cr urinária) × 100\nFEUreia = (Ur urinária × Cr plasmática) ÷ (Ur plasmática × Cr urinária) × 100",
+  fonte:"Espinel CH, JAMA 1976; Carvounis CP et al., Kidney Int 2002.",
+  calc:function(v){
+    var pcr=num(v.pcr), ucr=num(v.ucr);
+    var fena=(num(v.una)*pcr)/(num(v.pna)*ucr)*100;
+    var uur=num(v.uur), pur=num(v.pur), feur=(uur*pcr)/(pur*ucr)*100;
+    var sev=fena<1?"warn":(fena>2?"crit":"info");
+    var it=fena<1?"Padrão pré-renal":(fena>2?"Padrão de necrose tubular aguda":"Faixa indeterminada");
+    var det=[]; var notas=[];
+    if(isFinite(feur)){ det.push({l:"FEUreia",v:fmt(feur,1)+" %"});
+      notas.push("FEUreia abaixo de 35% aponta pré-renal; acima de 50%, tubular. É o índice mais confiável sob diurético."); }
+    else notas.push("Informe ureia urinária e plasmática para calcular a FEUreia — a FENa perde valor quando o paciente usa diurético.");
+    notas.push("FENa baixa também ocorre em síndrome hepatorrenal, glomerulonefrite aguda, nefropatia por contraste e insuficiência cardíaca — não é sinônimo de hipovolemia.");
+    return {valor:fmt(fena,2), unidade:"%", rotulo:"Fração de excreção de sódio", interp:it, sev:sev,
+      regua:{min:0,max:4,faixas:[[1,"< 1%","warn"],[2,"1–2%","info"],[4,"> 2%","crit"]],valor:fena},
+      detalhe:det, notas:notas};
+  }
+},
+
+/* ============ RESPIRATÓRIO ============ */
+{
+  id:"aa", grupo:"Respiratório", nome:"Gradiente alvéolo-arterial", busca:"gradiente alveolo arterial aa pao2 hipoxemia shunt",
+  sub:"Diferença alvéolo-arterial de oxigênio comparada ao esperado para a idade.",
+  campos:[{k:"fio2",label:"FiO₂",u:"%",req:1,valor:"21"},{k:"pao2",label:"PaO₂",u:"mmHg",req:1},
+          {k:"paco2",label:"PaCO₂",u:"mmHg",req:1},{k:"idade",label:"Idade",u:"anos",req:1},
+          {k:"patm",label:"Pressão barométrica",u:"mmHg",valor:"760",hint:"760 ao nível do mar; ~690 a 1.000 m de altitude."}],
+  formula:"PAO₂ = FiO₂ × (Patm − 47) − PaCO₂ ÷ 0,8\nGradiente A-a = PAO₂ − PaO₂\nEsperado = 2,5 + 0,21 × idade",
+  fonte:"Fisiologia respiratória clássica; quociente respiratório de 0,8.",
+  calc:function(v){
+    var fio2=num(v.fio2)/100, patm=num(v.patm)||760, paco2=num(v.paco2), pao2=num(v.pao2);
+    var pAO2=fio2*(patm-47)-paco2/0.8, g=pAO2-pao2, esp=2.5+0.21*num(v.idade);
+    var sev=g>esp+15?"crit":(g>esp?"warn":"ok");
+    var it=g>esp?"Acima do esperado para a idade":"Dentro do esperado para a idade";
+    return {valor:fmt(g,1), unidade:"mmHg", rotulo:"Gradiente alvéolo-arterial", interp:it, sev:sev,
+      detalhe:[{l:"PAO₂ (alveolar)",v:fmt(pAO2,1)+" mmHg"},{l:"Gradiente esperado",v:fmt(esp,1)+" mmHg"},{l:"Relação PaO₂/FiO₂",v:fmt(pao2/fio2,0)}],
+      notas:["Gradiente alargado indica alteração da troca (V/Q, shunt, difusão); gradiente normal com hipoxemia aponta hipoventilação ou baixa FiO₂ inspirada.","O gradiente aumenta fisiologicamente com FiO₂ alta — em oxigenoterapia, a relação PaO₂/FiO₂ é mais estável para acompanhamento."]};
+  }
+},
+{
+  id:"pf", grupo:"Respiratório", nome:"PaO₂/FiO₂ e critério de Berlim", busca:"pao2 fio2 pf berlim sdra ards hipoxemia",
+  sub:"Relação PaO₂/FiO₂ com a graduação de Berlim para síndrome do desconforto respiratório agudo.",
+  campos:[{k:"pao2",label:"PaO₂",u:"mmHg",req:1},{k:"fio2",label:"FiO₂",u:"%",req:1},
+          {k:"peep",label:"PEEP ou CPAP",u:"cmH₂O",req:1,hint:"A definição de Berlim exige ao menos 5 cmH₂O."}],
+  formula:"P/F = PaO₂ ÷ FiO₂ (fração)",
+  fonte:"ARDS Definition Task Force, JAMA 2012.",
+  calc:function(v){
+    var pf=num(v.pao2)/(num(v.fio2)/100), peep=num(v.peep);
+    var g=pf<=100?["Faixa de SDRA grave","crit"]:(pf<=200?["Faixa de SDRA moderada","crit"]:(pf<=300?["Faixa de SDRA leve","warn"]:["Acima do limite de SDRA","ok"]));
+    var notas=[];
+    if(peep<5 && pf<=300) notas.push("Com PEEP abaixo de 5 cmH₂O a definição de Berlim não se aplica: reavalie com suporte adequado antes de classificar.");
+    notas.push("A definição exige, além da relação P/F: início em até uma semana, opacidades bilaterais na imagem e ausência de origem exclusivamente cardiogênica ou de sobrecarga hídrica.");
+    notas.push("Em altitude acima de 1.000 m, corrija: P/F × (pressão barométrica ÷ 760).");
+    return {valor:fmt(pf,0), unidade:"", rotulo:"Relação PaO₂/FiO₂", interp:g[0], sev:g[1],
+      regua:{min:50,max:450,faixas:[[100,"≤ 100","crit"],[200,"101–200","crit"],[300,"201–300","warn"],[450,"> 300","ok"]],valor:pf},
+      notas:notas};
+  }
+},
+
+/* ============ ESCORES ============ */
+{
+  id:"qsofa", grupo:"Escores clínicos", nome:"qSOFA", busca:"qsofa sepse triagem rapida",
+  sub:"Triagem rápida de disfunção orgânica na suspeita de infecção — três itens, à beira do leito.",
+  campos:[{k:"fr",label:"Frequência respiratória ≥ 22/min",tipo:"sel",op:sn(1),crit:1},
+          {k:"mental",label:"Alteração do estado mental (Glasgow < 15)",tipo:"sel",op:sn(1),crit:1},
+          {k:"pas",label:"Pressão sistólica ≤ 100 mmHg",tipo:"sel",op:sn(1),crit:1}],
+  formula:"Soma dos três itens, 1 ponto cada (0 a 3)",
+  fonte:"Seymour CW et al. (Sepsis-3), JAMA 2016.",
+  calc:function(v){
+    var s=sum(v,["fr","mental","pas"]);
+    var g=s>=2?["Risco aumentado de desfecho desfavorável","crit"]:(s===1?["Um critério presente","warn"]:["Nenhum critério","ok"]);
+    return {valor:String(s), unidade:"de 3 pontos", rotulo:"qSOFA", interp:g[0], sev:g[1],
+      regua:{min:0,max:3,faixas:[[1,"0","ok"],[2,"1","warn"],[3,"2–3","crit"]],valor:s},
+      notas:["Escore ≥ 2 na suspeita de infecção identifica maior mortalidade e deve acelerar a investigação — não é diagnóstico de sepse.","Sensibilidade limitada: qSOFA baixo não descarta sepse. As diretrizes de 2021 recomendam não usá-lo como triagem isolada."]};
+  }
+},
+{
+  id:"sofa", grupo:"Escores clínicos", nome:"SOFA", busca:"sofa disfuncao organica sepse uti escore sequencial",
+  sub:"Avaliação sequencial de disfunção orgânica em seis sistemas — versão original de 1996.",
+  campos:[
+    {k:"resp",label:"Respiratório — PaO₂/FiO₂",tipo:"sel",wide:1,op:[{v:"0",label:"≥ 400 — 0"},{v:"1",label:"< 400 — 1"},{v:"2",label:"< 300 — 2"},{v:"3",label:"< 200 com suporte ventilatório — 3"},{v:"4",label:"< 100 com suporte ventilatório — 4"}]},
+    {k:"coag",label:"Coagulação — plaquetas (×10³/µL)",tipo:"sel",wide:1,op:[{v:"0",label:"≥ 150 — 0"},{v:"1",label:"< 150 — 1"},{v:"2",label:"< 100 — 2"},{v:"3",label:"< 50 — 3"},{v:"4",label:"< 20 — 4"}]},
+    {k:"hep",label:"Hepático — bilirrubina (mg/dL)",tipo:"sel",wide:1,op:[{v:"0",label:"< 1,2 — 0"},{v:"1",label:"1,2 a 1,9 — 1"},{v:"2",label:"2,0 a 5,9 — 2"},{v:"3",label:"6,0 a 11,9 — 3"},{v:"4",label:"≥ 12,0 — 4"}]},
+    {k:"cv",label:"Cardiovascular",tipo:"sel",wide:1,op:[{v:"0",label:"PAM ≥ 70 mmHg — 0"},{v:"1",label:"PAM < 70 mmHg — 1"},{v:"2",label:"Dopamina ≤ 5 ou dobutamina em qualquer dose — 2"},{v:"3",label:"Dopamina > 5, noradrenalina ≤ 0,1 ou adrenalina ≤ 0,1 — 3"},{v:"4",label:"Dopamina > 15, noradrenalina > 0,1 ou adrenalina > 0,1 — 4"}]},
+    {k:"snc",label:"Neurológico — Glasgow",tipo:"sel",wide:1,op:[{v:"0",label:"15 — 0"},{v:"1",label:"13 a 14 — 1"},{v:"2",label:"10 a 12 — 2"},{v:"3",label:"6 a 9 — 3"},{v:"4",label:"< 6 — 4"}]},
+    {k:"ren",label:"Renal — creatinina ou débito urinário",tipo:"sel",wide:1,op:[{v:"0",label:"Creatinina < 1,2 mg/dL — 0"},{v:"1",label:"1,2 a 1,9 mg/dL — 1"},{v:"2",label:"2,0 a 3,4 mg/dL — 2"},{v:"3",label:"3,5 a 4,9 mg/dL ou débito < 500 mL/dia — 3"},{v:"4",label:"≥ 5,0 mg/dL ou débito < 200 mL/dia — 4"}]}],
+  formula:"Soma dos seis domínios, 0 a 4 pontos cada (0 a 24)",
+  fonte:"Vincent JL et al., Intensive Care Med 1996; vasopressores em µg/kg/min por ≥ 1 h.",
+  calc:function(v){
+    var ks=["resp","coag","hep","cv","snc","ren"], s=sum(v,ks);
+    var g=s>=12?["Disfunção orgânica grave","crit"]:(s>=7?["Disfunção orgânica moderada","crit"]:(s>=2?["Disfunção orgânica presente","warn"]:["Sem disfunção significativa","ok"]));
+    var nomes={resp:"Respiratório",coag:"Coagulação",hep:"Hepático",cv:"Cardiovascular",snc:"Neurológico",ren:"Renal"};
+    var det=ks.filter(function(k){return (num(v[k])||0)>0;}).map(function(k){return {l:nomes[k],v:(num(v[k])||0)+" pt"};});
+    return {valor:String(s), unidade:"de 24 pontos", rotulo:"SOFA total", interp:g[0], sev:g[1],
+      regua:{min:0,max:24,faixas:[[2,"0–1","ok"],[7,"2–6","warn"],[12,"7–11","crit"],[24,"≥ 12","crit"]],valor:s},
+      detalhe:det.length?det:[{l:"Domínios pontuados",v:"nenhum"}],
+      notas:["Aumento de 2 pontos ou mais em relação ao valor basal define disfunção orgânica na sepse (Sepsis-3).","O valor tem mais informação quando acompanhado em série: a tendência ao longo dos dias pesa mais que o número isolado."]};
+  }
+},
+{
+  id:"curb", grupo:"Escores clínicos", nome:"CURB-65", busca:"curb 65 pneumonia comunidade gravidade internacao",
+  sub:"Gravidade da pneumonia adquirida na comunidade e orientação do local de tratamento.",
+  campos:[{k:"c",label:"Confusão mental de início recente",tipo:"sel",op:sn(1),crit:1},
+          {k:"u",label:"Ureia > 43 mg/dL (BUN > 19 mg/dL)",tipo:"sel",op:sn(1),crit:1},
+          {k:"r",label:"Frequência respiratória ≥ 30/min",tipo:"sel",op:sn(1),crit:1},
+          {k:"b",label:"Sistólica < 90 ou diastólica ≤ 60 mmHg",tipo:"sel",op:sn(1),crit:1},
+          {k:"i",label:"Idade ≥ 65 anos",tipo:"sel",op:sn(1),crit:1}],
+  formula:"Soma dos cinco critérios, 1 ponto cada (0 a 5)",
+  fonte:"Lim WS et al., Thorax 2003.",
+  calc:function(v){
+    var s=sum(v,["c","u","r","b","i"]);
+    var g=s>=3?["Gravidade alta — avaliar cuidado intensivo","crit"]:(s===2?["Gravidade intermediária — considerar internação","warn"]:["Gravidade baixa — tratamento ambulatorial possível","ok"]);
+    var mort=["0,7%","2,1%","9,2%","14,5%","40%","57%"][s];
+    return {valor:String(s), unidade:"de 5 pontos", rotulo:"CURB-65", interp:g[0], sev:g[1],
+      regua:{min:0,max:5,faixas:[[2,"0–1","ok"],[3,"2","warn"],[5,"3–5","crit"]],valor:s},
+      detalhe:[{l:"Mortalidade em 30 dias na coorte original",v:mort}],
+      notas:["A decisão do local de tratamento também pesa oxigenação, comorbidade descompensada, suporte social e capacidade de tomar medicação por via oral.","Não use o escore para escolher antibiótico, apenas para estratificar gravidade."]};
+  }
+},
+{
+  id:"chads", grupo:"Escores clínicos", nome:"CHA₂DS₂-VASc", busca:"chads vasc fibrilacao atrial avc anticoagulacao risco tromboembolico",
+  sub:"Risco tromboembólico anual na fibrilação atrial não valvar — base da indicação de anticoagulação.",
+  campos:[{k:"icc",label:"Insuficiência cardíaca ou disfunção ventricular",tipo:"sel",op:sn(1),crit:1},
+          {k:"has",label:"Hipertensão arterial",tipo:"sel",op:sn(1),crit:1},
+          {k:"id",label:"Idade",tipo:"sel",crit:1,op:[{v:"0",label:"< 65 anos — 0"},{v:"1",label:"65 a 74 anos — 1"},{v:"2",label:"≥ 75 anos — 2"}]},
+          {k:"dm",label:"Diabetes melito",tipo:"sel",op:sn(1),crit:1},
+          {k:"avc",label:"AVC, AIT ou tromboembolismo prévio",tipo:"sel",op:sn(2),crit:1},
+          {k:"vasc",label:"Doença vascular (coronária, aórtica ou periférica)",tipo:"sel",op:sn(1),crit:1},
+          {k:"sx",label:"Sexo feminino",tipo:"sel",op:sn(1),crit:1}],
+  formula:"ICC 1 + HAS 1 + idade (65–74: 1; ≥ 75: 2) + DM 1 + AVC/AIT 2 + doença vascular 1 + sexo feminino 1",
+  fonte:"Lip GYH et al., Chest 2010; Friberg L et al., Eur Heart J 2012.",
+  calc:function(v){
+    var s=sum(v,["icc","has","id","dm","avc","vasc","sx"]);
+    var tx=["0,2","0,6","2,2","3,2","4,8","7,2","9,7","11,2","10,8","12,2"][Math.min(s,9)];
+    var so=s-(num(v.sx)||0);
+    var g=so>=2?["Anticoagulação indicada","crit"]:(so===1?["Anticoagulação a considerar","warn"]:["Risco baixo","ok"]);
+    return {valor:String(s), unidade:"de 9 pontos", rotulo:"CHA₂DS₂-VASc", interp:g[0], sev:g[1],
+      regua:{min:0,max:9,faixas:[[1,"0","ok"],[2,"1","warn"],[9,"≥ 2","crit"]],valor:s},
+      detalhe:[{l:"AVC ou embolia por ano (coorte sueca)",v:tx+"%"},{l:"Pontuação desconsiderando o sexo",v:String(so)}],
+      notas:["Limiares habituais: anticoagular a partir de 2 pontos em homens e 3 em mulheres; considerar com 1 e 2, respectivamente.","O escore não se aplica a fibrilação atrial valvar (estenose mitral moderada a grave ou prótese), em que a anticoagulação é indicada de saída.","Risco de sangramento não anula a indicação: use o HAS-BLED para corrigir fatores modificáveis, não para negar anticoagulação."]};
+  }
+},
+{
+  id:"hasbled", grupo:"Escores clínicos", nome:"HAS-BLED", busca:"has bled sangramento anticoagulacao risco hemorragico",
+  sub:"Risco de sangramento maior em uso de anticoagulante — serve para corrigir fatores modificáveis.",
+  campos:[{k:"h",label:"Hipertensão não controlada (sistólica > 160 mmHg)",tipo:"sel",op:sn(1),crit:1},
+          {k:"r",label:"Função renal alterada (diálise, transplante ou creatinina > 2,26 mg/dL)",tipo:"sel",op:sn(1),crit:1},
+          {k:"l",label:"Função hepática alterada (cirrose ou bilirrubina > 2× com transaminases > 3×)",tipo:"sel",op:sn(1),crit:1},
+          {k:"s",label:"AVC prévio",tipo:"sel",op:sn(1),crit:1},
+          {k:"b",label:"Sangramento prévio ou predisposição (incluindo anemia)",tipo:"sel",op:sn(1),crit:1},
+          {k:"i",label:"INR instável ou tempo fora da faixa terapêutica",tipo:"sel",op:sn(1),crit:1},
+          {k:"e",label:"Idade > 65 anos",tipo:"sel",op:sn(1),crit:1},
+          {k:"d1",label:"Antiplaquetário ou anti-inflamatório concomitante",tipo:"sel",op:sn(1),crit:1},
+          {k:"d2",label:"Álcool ≥ 8 doses por semana",tipo:"sel",op:sn(1),crit:1}],
+  formula:"Soma dos nove itens, 1 ponto cada (0 a 9)",
+  fonte:"Pisters R et al., Chest 2010.",
+  calc:function(v){
+    var s=sum(v,["h","r","l","s","b","i","e","d1","d2"]);
+    var g=s>=3?["Risco alto — revisão e seguimento próximo","crit"]:(s===2?["Risco intermediário","warn"]:["Risco baixo","ok"]);
+    var mods=[["h","hipertensão"],["i","controle do INR"],["d1","antiplaquetário ou AINE"],["d2","consumo de álcool"]].filter(function(x){return (num(v[x[0]])||0)>0;}).map(function(x){return x[1];});
+    return {valor:String(s), unidade:"de 9 pontos", rotulo:"HAS-BLED", interp:g[0], sev:g[1],
+      regua:{min:0,max:9,faixas:[[2,"0–1","ok"],[3,"2","warn"],[9,"≥ 3","crit"]],valor:s},
+      detalhe:[{l:"Fatores modificáveis presentes",v:mods.length?mods.join(", "):"nenhum"}],
+      notas:["Escore alto não contraindica anticoagulação: indica revisar os fatores modificáveis e encurtar o intervalo de reavaliação.","Vários itens também pontuam no CHA₂DS₂-VASc — risco trombótico e hemorrágico crescem juntos, e o benefício líquido geralmente segue favorável à anticoagulação."]};
+  }
+},
+{
+  id:"wellstep", grupo:"Escores clínicos", nome:"Wells para embolia pulmonar", busca:"wells tep embolia pulmonar tromboembolismo probabilidade dimero",
+  sub:"Probabilidade clínica de embolia pulmonar, nas leituras dicotômica e de três níveis.",
+  campos:[{k:"tvp",label:"Sinais ou sintomas de trombose venosa profunda",tipo:"sel",op:sn(3),crit:1},
+          {k:"alt",label:"Embolia é o diagnóstico mais provável",tipo:"sel",op:sn(3),crit:1},
+          {k:"fc",label:"Frequência cardíaca > 100/min",tipo:"sel",op:sn(1.5),crit:1},
+          {k:"imob",label:"Imobilização ≥ 3 dias ou cirurgia nas últimas 4 semanas",tipo:"sel",op:sn(1.5),crit:1},
+          {k:"prev",label:"Trombose venosa ou embolia prévia",tipo:"sel",op:sn(1.5),crit:1},
+          {k:"hemo",label:"Hemoptise",tipo:"sel",op:sn(1),crit:1},
+          {k:"ca",label:"Neoplasia em tratamento, tratada nos últimos 6 meses ou paliativa",tipo:"sel",op:sn(1),crit:1}],
+  formula:"TVP 3 + diagnóstico alternativo menos provável 3 + FC > 100 1,5 + imobilização 1,5 + evento prévio 1,5 + hemoptise 1 + neoplasia 1",
+  fonte:"Wells PS et al., Thromb Haemost 2000; validação dicotômica: Christopher Study, JAMA 2006.",
+  calc:function(v){
+    var s=sum(v,["tvp","alt","fc","imob","prev","hemo","ca"]);
+    var dic=s<=4?["Embolia improvável","warn"]:["Embolia provável","crit"];
+    var tres=s<2?"baixa":(s<=6?"intermediária":"alta");
+    return {valor:fmt(s,1), unidade:"pontos", rotulo:"Wells para embolia pulmonar", interp:dic[0], sev:dic[1],
+      regua:{min:0,max:12.5,faixas:[[2,"< 2","warn"],[4.5,"2–4","warn"],[7,"4,5–6","crit"],[12.5,"> 6","crit"]],valor:s},
+      detalhe:[{l:"Leitura de três níveis",v:"probabilidade "+tres},{l:"Conduta usual",v:s<=4?"dímero-D":"angiotomografia"}],
+      notas:["Até 4 pontos com dímero-D negativo (ajustado à idade, quando aplicável) permite excluir embolia sem imagem.","Acima de 4 pontos, o dímero-D não exclui: solicite angiotomografia de artérias pulmonares.","Em instabilidade hemodinâmica, o escore não se aplica — investigue e trate de imediato."]};
+  }
+},
+{
+  id:"wellstvp", grupo:"Escores clínicos", nome:"Wells para trombose venosa", busca:"wells tvp trombose venosa profunda membro inferior doppler",
+  sub:"Probabilidade clínica de trombose venosa profunda de membro inferior.",
+  campos:[{k:"ca",label:"Neoplasia ativa",tipo:"sel",op:sn(1),crit:1},
+          {k:"par",label:"Paralisia, paresia ou imobilização gessada do membro",tipo:"sel",op:sn(1),crit:1},
+          {k:"acam",label:"Acamado > 3 dias ou cirurgia maior nas últimas 12 semanas",tipo:"sel",op:sn(1),crit:1},
+          {k:"dor",label:"Dor à palpação do trajeto venoso profundo",tipo:"sel",op:sn(1),crit:1},
+          {k:"edema",label:"Edema de todo o membro",tipo:"sel",op:sn(1),crit:1},
+          {k:"pant",label:"Panturrilha ≥ 3 cm maior que a contralateral",tipo:"sel",op:sn(1),crit:1},
+          {k:"cacifo",label:"Edema com cacifo restrito ao membro sintomático",tipo:"sel",op:sn(1),crit:1},
+          {k:"colat",label:"Veias colaterais superficiais não varicosas",tipo:"sel",op:sn(1),crit:1},
+          {k:"prev",label:"Trombose venosa profunda prévia documentada",tipo:"sel",op:sn(1),crit:1},
+          {k:"altd",label:"Diagnóstico alternativo pelo menos tão provável",tipo:"sel",crit:1,op:[{v:"0",label:"Não"},{v:"-2",label:"Sim  −2"}]}],
+  formula:"Nove critérios de 1 ponto, menos 2 pontos se houver diagnóstico alternativo igualmente provável",
+  fonte:"Wells PS et al., Lancet 1997; N Engl J Med 2003.",
+  calc:function(v){
+    var s=sum(v,["ca","par","acam","dor","edema","pant","cacifo","colat","prev","altd"]);
+    var g=s>=2?["Trombose provável","crit"]:["Trombose improvável","warn"];
+    return {valor:String(s), unidade:"pontos", rotulo:"Wells para trombose venosa profunda", interp:g[0], sev:g[1],
+      regua:{min:-2,max:9,faixas:[[1,"≤ 0","ok"],[2,"1","warn"],[9,"≥ 2","crit"]],valor:s},
+      detalhe:[{l:"Conduta usual",v:s>=2?"ultrassom com Doppler":"dímero-D; se positivo, Doppler"}],
+      notas:["Até 1 ponto com dímero-D negativo exclui trombose com segurança.","Doppler negativo em paciente de alta probabilidade pede repetição em 5 a 7 dias ou exame de todo o membro."]};
+  }
+},
+{
+  id:"child", grupo:"Escores clínicos", nome:"Child-Pugh", busca:"child pugh cirrose hepatica funcao gravidade",
+  sub:"Gravidade da doença hepática crônica e sobrevida estimada por classe.",
+  campos:[{k:"bili",label:"Bilirrubina total",tipo:"sel",wide:1,op:[{v:"1",label:"< 2,0 mg/dL — 1"},{v:"2",label:"2,0 a 3,0 mg/dL — 2"},{v:"3",label:"> 3,0 mg/dL — 3"}]},
+          {k:"alb",label:"Albumina",tipo:"sel",wide:1,op:[{v:"1",label:"> 3,5 g/dL — 1"},{v:"2",label:"2,8 a 3,5 g/dL — 2"},{v:"3",label:"< 2,8 g/dL — 3"}]},
+          {k:"inr",label:"INR",tipo:"sel",wide:1,op:[{v:"1",label:"< 1,7 — 1"},{v:"2",label:"1,7 a 2,3 — 2"},{v:"3",label:"> 2,3 — 3"}]},
+          {k:"asc",label:"Ascite",tipo:"sel",wide:1,op:[{v:"1",label:"Ausente — 1"},{v:"2",label:"Leve, responsiva a diurético — 2"},{v:"3",label:"Moderada a tensa, refratária — 3"}]},
+          {k:"enc",label:"Encefalopatia",tipo:"sel",wide:1,op:[{v:"1",label:"Ausente — 1"},{v:"2",label:"Graus I a II — 2"},{v:"3",label:"Graus III a IV — 3"}]}],
+  formula:"Soma dos cinco domínios, 1 a 3 pontos cada (5 a 15)",
+  fonte:"Pugh RNH et al., Br J Surg 1973.",
+  calc:function(v){
+    var s=sum(v,["bili","alb","inr","asc","enc"]);
+    var cl=s<=6?["A","Doença compensada","ok","1 ano ~100%, 2 anos ~85%"]:(s<=9?["B","Comprometimento funcional significativo","warn","1 ano ~80%, 2 anos ~60%"]:["C","Doença descompensada","crit","1 ano ~45%, 2 anos ~35%"]);
+    return {valor:String(s), unidade:"de 15 pontos", rotulo:"Child-Pugh — classe "+cl[0], interp:cl[1], sev:cl[2],
+      regua:{min:5,max:15,faixas:[[7,"A: 5–6","ok"],[10,"B: 7–9","warn"],[15,"C: 10–15","crit"]],valor:s},
+      detalhe:[{l:"Classe",v:cl[0]},{l:"Sobrevida na série original",v:cl[3]}],
+      notas:["Ascite e encefalopatia são avaliadas clinicamente, o que introduz variabilidade entre observadores.","Para priorização em transplante, a referência é o MELD; o Child-Pugh segue útil em risco cirúrgico e em decisões de rastreio."]};
+  }
+},
+{
+  id:"meld", grupo:"Escores clínicos", nome:"MELD-Na", busca:"meld sodio transplante figado hepatico alocacao mortalidade",
+  sub:"MELD com sódio (versão UNOS 2016) — mortalidade em 90 dias na doença hepática terminal.",
+  campos:[{k:"cr",label:"Creatinina",u:"mg/dL",req:1},
+          {k:"dial",label:"Diálise 2×/semana ou 24 h de hemofiltração",tipo:"sel",crit:1,op:[{v:"0",label:"Não"},{v:"1",label:"Sim — Cr como 4,0"}]},
+          {k:"bili",label:"Bilirrubina total",u:"mg/dL",req:1},{k:"inr",label:"INR",req:1},
+          {k:"na",label:"Sódio",u:"mEq/L",req:1,hint:"Limitado à faixa de 125 a 137 mEq/L no cálculo."}],
+  formula:"MELD = 10 × [0,957×ln(Cr) + 0,378×ln(bili) + 1,120×ln(INR) + 0,643]\nMELD-Na = MELD + 1,32×(137 − Na) − 0,033 × MELD × (137 − Na)   se MELD > 11\nValores abaixo de 1,0 são elevados a 1,0; creatinina limitada a 4,0",
+  fonte:"Kamath PS et al., Hepatology 2001; Kim WR et al., N Engl J Med 2008; política UNOS 2016.",
+  calc:function(v){
+    var cr=Math.min(Math.max(num(v.cr),1),4); if(v.dial==="1") cr=4;
+    var bili=Math.max(num(v.bili),1), inr=Math.max(num(v.inr),1);
+    var m=10*(0.957*Math.log(cr)+0.378*Math.log(bili)+1.120*Math.log(inr)+0.643);
+    m=Math.round(m); if(m<6) m=6; if(m>40) m=40;
+    var na=Math.min(Math.max(num(v.na),125),137), mna=m;
+    if(m>11){ mna=m+1.32*(137-na)-0.033*m*(137-na); mna=Math.round(mna); }
+    if(mna>40) mna=40; if(mna<6) mna=6;
+    var g=mna>=30?["Mortalidade alta em 90 dias","crit"]:(mna>=20?["Mortalidade intermediária","crit"]:(mna>=15?["Faixa de benefício de transplante","warn"]:["Mortalidade baixa em 90 dias","ok"]));
+    return {valor:String(mna), unidade:"de 40 pontos", rotulo:"MELD-Na", interp:g[0], sev:g[1],
+      regua:{min:6,max:40,faixas:[[15,"6–14","ok"],[20,"15–19","warn"],[30,"20–29","crit"],[40,"≥ 30","crit"]],valor:mna},
+      detalhe:[{l:"MELD sem sódio",v:String(m)},{l:"Creatinina usada",v:fmt(cr,2)+" mg/dL"},{l:"Sódio usado",v:fmt(na,0)+" mEq/L"}],
+      notas:["Existe versão mais recente, o MELD 3.0, que inclui sexo e albumina e é a base de alocação em alguns sistemas — confirme a versão vigente no seu serviço antes de usar o número para priorização.","O escore não se aplica a hepatite fulminante nem às situações de priorização especial, que seguem critérios próprios."]};
+  }
+},
+{
+  id:"ecg", grupo:"Escores clínicos", nome:"Escala de coma de Glasgow", busca:"glasgow coma ecg consciencia tce neurologico",
+  sub:"Nível de consciência pela melhor resposta em cada domínio.",
+  campos:[{k:"o",label:"Abertura ocular",tipo:"sel",wide:1,op:[{v:"4",label:"Espontânea — 4"},{v:"3",label:"Ao chamado — 3"},{v:"2",label:"À dor — 2"},{v:"1",label:"Ausente — 1"}]},
+          {k:"v",label:"Resposta verbal",tipo:"sel",wide:1,op:[{v:"5",label:"Orientada — 5"},{v:"4",label:"Confusa — 4"},{v:"3",label:"Palavras desconexas — 3"},{v:"2",label:"Sons incompreensíveis — 2"},{v:"1",label:"Ausente — 1"}]},
+          {k:"m",label:"Resposta motora",tipo:"sel",wide:1,op:[{v:"6",label:"Obedece a comandos — 6"},{v:"5",label:"Localiza a dor — 5"},{v:"4",label:"Retirada à dor — 4"},{v:"3",label:"Flexão anormal (decorticação) — 3"},{v:"2",label:"Extensão anormal (descerebração) — 2"},{v:"1",label:"Ausente — 1"}]}],
+  formula:"Ocular (1 a 4) + verbal (1 a 5) + motora (1 a 6) = 3 a 15",
+  fonte:"Teasdale G & Jennett B, Lancet 1974.",
+  calc:function(v){
+    var o=num(v.o)||4, vv=num(v.v)||5, m=num(v.m)||6, s=o+vv+m;
+    var g=s<=8?["Coma — via aérea em risco","crit"]:(s<=12?["Rebaixamento moderado","warn"]:["Rebaixamento leve ou ausente","ok"]);
+    return {valor:String(s), unidade:"de 15 pontos", rotulo:"Glasgow O"+o+" V"+vv+" M"+m, interp:g[0], sev:g[1],
+      regua:{min:3,max:15,faixas:[[9,"3–8","crit"],[13,"9–12","warn"],[15,"13–15","ok"]],valor:s},
+      notas:["Registre sempre os três componentes separados: a soma esconde informação (O1 V1 M5 e O4 V1 M2 somam 7 com prognósticos distintos).","Em intubação, sedação ou afasia, o item não é testável — anote a limitação em vez de atribuir 1 ponto.","A resposta motora é a de maior peso prognóstico; use o melhor lado."]};
+  }
+},
+
+/* ============ DOSES E INFUSÕES ============ */
+{
+  id:"inf2dose", grupo:"Doses e infusões", nome:"Infusão para dose", busca:"bomba infusao dose mcg kg min vasoativa noradrenalina ml h converter",
+  sub:"Converte a velocidade da bomba em dose por peso — para conferir a prescrição em curso.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"mg",label:"Massa do fármaco na solução",u:"mg",req:1},
+          {k:"vol",label:"Volume final da solução",u:"mL",req:1},{k:"mlh",label:"Velocidade da bomba",u:"mL/h",req:1}],
+  formula:"Concentração = massa (mg) ÷ volume (mL)\nDose (µg/kg/min) = mL/h × concentração (µg/mL) ÷ (60 × peso)",
+  fonte:"Conversão dimensional direta.",
+  calc:function(v){
+    var conc=num(v.mg)/num(v.vol), p=num(v.peso), mlh=num(v.mlh);
+    var d=mlh*conc*1000/(60*p);
+    return {valor:fmt(d,3), unidade:"µg/kg/min", rotulo:"Dose infundida", interp:"Conferência de prescrição", sev:"info",
+      detalhe:[{l:"Concentração",v:fmt(conc*1000,0)+" µg/mL ("+fmt(conc,3)+" mg/mL)"},{l:"Dose por hora",v:fmt(mlh*conc,2)+" mg/h"},{l:"Dose em µg/min",v:fmt(d*p,1)+" µg/min"},{l:"Duração da solução na velocidade atual",v:fmt(num(v.vol)/mlh,1)+" h"}],
+      notas:["Confira a concentração contra a diluição efetivamente montada — padrões variam entre serviços.","Fármacos dosados em mg/kg/h ou por dose absoluta (dobutamina em alguns protocolos, sedativos) exigem a unidade correspondente; esta calculadora entrega µg/kg/min."]};
+  }
+},
+{
+  id:"dose2inf", grupo:"Doses e infusões", nome:"Dose para infusão", busca:"dose desejada ml h bomba programar vasoativa titulacao",
+  sub:"Velocidade da bomba necessária para entregar a dose desejada.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"mg",label:"Massa do fármaco na solução",u:"mg",req:1},
+          {k:"vol",label:"Volume final da solução",u:"mL",req:1},{k:"dose",label:"Dose desejada",u:"µg/kg/min",req:1}],
+  formula:"mL/h = dose (µg/kg/min) × peso × 60 ÷ concentração (µg/mL)",
+  fonte:"Conversão dimensional direta.",
+  calc:function(v){
+    var conc=num(v.mg)/num(v.vol)*1000, p=num(v.peso), d=num(v.dose);
+    var mlh=d*p*60/conc;
+    return {valor:fmt(mlh,1), unidade:"mL/h", rotulo:"Velocidade a programar", interp:"Programação da bomba", sev:"info",
+      detalhe:[{l:"Concentração",v:fmt(conc,0)+" µg/mL"},{l:"Massa por hora",v:fmt(mlh*conc/1000,2)+" mg/h"},{l:"Duração da solução",v:fmt(num(v.vol)/mlh,1)+" h"},{l:"Dose em µg/min",v:fmt(d*p,1)+" µg/min"}],
+      notas:["Velocidade muito baixa (abaixo de ~1 mL/h) entrega dose imprecisa: concentre menos a solução.","Confira o limite da bomba e a compatibilidade da via antes de programar."]};
+  }
+},
+{
+  id:"ganzoni", grupo:"Doses e infusões", nome:"Déficit de ferro (Ganzoni)", busca:"ganzoni ferro deficit anemia ferropriva reposicao endovenoso",
+  sub:"Déficit total de ferro para reposição endovenosa, incluindo a reserva de depósito.",
+  campos:[{k:"peso",label:"Peso",u:"kg",req:1},{k:"hb",label:"Hemoglobina atual",u:"g/dL",req:1},
+          {k:"alvo",label:"Hemoglobina alvo",u:"g/dL",req:1,valor:"13"},
+          {k:"dep",label:"Ferro de depósito",tipo:"sel",op:[{v:"500",label:"500 mg (peso ≥ 35 kg)"},{v:"15",label:"15 mg/kg (peso < 35 kg)"},{v:"0",label:"Sem reserva de depósito"}]}],
+  formula:"Déficit (mg) = peso × (Hb alvo − Hb atual) × 2,4 + ferro de depósito",
+  fonte:"Ganzoni AM, Schweiz Med Wochenschr 1970.",
+  calc:function(v){
+    var p=num(v.peso), dep=v.dep==="15"?15*p:num(v.dep);
+    var d=p*(num(v.alvo)-num(v.hb))*2.4+dep;
+    return {valor:fmt(d,0), unidade:"mg de ferro elementar", rotulo:"Déficit total de ferro", interp:d>0?"Reposição indicada":"Sem déficit pelo alvo informado", sev:d>0?"warn":"ok",
+      detalhe:[{l:"Componente de correção da anemia",v:fmt(p*(num(v.alvo)-num(v.hb))*2.4,0)+" mg"},{l:"Componente de depósito",v:fmt(dep,0)+" mg"}],
+      notas:["A fórmula subestima a necessidade em parte dos pacientes; protocolos por faixa de peso e hemoglobina são hoje mais usados com as formulações modernas.","Respeite a dose máxima por infusão da apresentação escolhida e o intervalo entre aplicações.","Reavalie hemoglobina e ferritina 4 a 8 semanas após completar a reposição."]};
+  }
+}
+];
+
+/* ---------- estado e utilidades ---------- */
+var vals={}, atual=CALCS[0].id;
+CALCS.forEach(function(c){
+  vals[c.id]={};
+  c.campos.forEach(function(f){
+    vals[c.id][f.k] = f.valor!==undefined ? f.valor : (f.tipo==="sel" ? f.op[0].v : "");
+  });
+});
+var esc=function(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); };
+var byId=function(id){ return CALCS.filter(function(c){return c.id===id;})[0]; };
+
+/* ---------- trilha de navegação ---------- */
+function pintarNav(){
+  var termo=(document.getElementById("q").value||"").toLowerCase().trim();
+  var vis=CALCS.filter(function(c){
+    if(!termo) return true;
+    return (c.nome+" "+c.busca+" "+c.grupo+" "+c.sub).toLowerCase().indexOf(termo)>=0;
+  });
+  var html="", grupo=null;
+  vis.forEach(function(c){
+    if(c.grupo!==grupo){ grupo=c.grupo; html+='<div class="grp">'+esc(grupo)+'</div>'; }
+    html+='<button class="nav-btn" data-id="'+c.id+'"'+(c.id===atual?' aria-current="true"':'')+'>'+esc(c.nome)+'</button>';
+  });
+  if(!vis.length) html='<p class="empty-nav">Nenhuma calculadora corresponde a “'+esc(termo)+'”.</p>';
+  var nav=document.getElementById("nav");
+  nav.innerHTML=html;
+  Array.prototype.forEach.call(nav.querySelectorAll(".nav-btn"),function(b){
+    b.addEventListener("click",function(){ atual=b.getAttribute("data-id"); pintarNav(); pintarFolha(); document.getElementById("sheet").scrollIntoView({block:"start",behavior:"smooth"}); });
+  });
+}
+
+/* ---------- régua ---------- */
+function regua(r){
+  if(!r) return "";
+  var min=r.min, max=r.max, span=max-min, prev=min, segs="", labs="";
+  r.faixas.forEach(function(f){
+    var to=Math.min(f[0],max), w=Math.max(0,(to-prev))/span*100;
+    segs+='<div class="ruler-seg '+f[2]+'" style="width:'+w+'%"></div>';
+    labs+='<span style="width:'+w+'%">'+esc(f[1])+'</span>';
+    prev=to;
+  });
+  var pos=Math.min(Math.max((r.valor-min)/span,0),1)*100;
+  var marca=isFinite(r.valor)?'<div class="ruler-mark"><i style="left:'+pos+'%"></i></div>':"";
+  return '<div class="ruler"><div class="ruler-track">'+segs+'</div>'+marca+'<div class="ruler-labels">'+labs+'</div></div>';
+}
+
+/* ---------- folha ---------- */
+function faltando(c,v){
+  return c.campos.filter(function(f){ return f.req && !isFinite(num(v[f.k])); })
+                 .map(function(f){ return f.label; });
+}
+function resultado(c,v){
+  var falta=faltando(c,v);
+  if(falta.length){
+    return '<div class="band pending"><div class="pending-t">Faltam dados para calcular</div>'+
+           '<div class="pending-l">'+esc(falta.join(" · "))+'</div></div>';
+  }
+  var r;
+  try { r=c.calc(v); } catch(e){ r=null; }
+  if(!r || r.valor==="—" || r.valor==="NaN" || String(r.valor).indexOf("NaN")>=0){
+    return '<div class="band pending"><div class="pending-t">Valores fora da faixa calculável</div>'+
+           '<div class="pending-l">confira as unidades dos campos</div></div>';
+  }
+  var h='<div class="band '+r.sev+'"><div class="band-top">'+
+        '<div class="band-val">'+esc(r.valor)+'</div>'+
+        (r.unidade?'<div class="band-unit">'+esc(r.unidade)+'</div>':'')+
+        '<span class="pill '+r.sev+'">'+esc(r.interp)+'</span></div>'+
+        '<div class="band-name">'+esc(r.rotulo)+'</div>'+regua(r.regua)+'</div>';
+  if(r.detalhe && r.detalhe.length){
+    h+='<dl class="detail">'+r.detalhe.map(function(d){
+      return '<div><dt>'+esc(d.l)+'</dt><dd>'+esc(d.v)+'</dd></div>'; }).join("")+'</dl>';
+  }
+  if(r.notas && r.notas.length){
+    h+='<ul class="notes">'+r.notas.map(function(n){return '<li>'+esc(n)+'</li>';}).join("")+'</ul>';
+  }
+  return h;
+}
+function criterio(c,f,v){
+  var id="f-"+c.id+"-"+f.k, on=String(v[f.k])!=="0"&&String(v[f.k])!=="";
+  return '<div class="crit-row"><label for="'+id+'">'+esc(f.label)+'</label>'+
+    '<select id="'+id+'" data-k="'+f.k+'" data-on="'+(on?"1":"0")+'">'+f.op.map(function(o){
+      return '<option value="'+esc(o.v)+'"'+(String(v[f.k])===String(o.v)?' selected':'')+'>'+esc(o.label)+'</option>';
+    }).join("")+'</select></div>';
+}
+function campo(c,f,v){
+  var id="f-"+c.id+"-"+f.k, lab=esc(f.label)+(f.u?' <em>'+esc(f.u)+'</em>':'');
+  var h='<div class="f'+(f.wide?' wide':'')+'"><label for="'+id+'">'+lab+'</label>';
+  if(f.tipo==="sel"){
+    h+='<select id="'+id+'" data-k="'+f.k+'">'+f.op.map(function(o){
+      return '<option value="'+esc(o.v)+'"'+(String(v[f.k])===String(o.v)?' selected':'')+'>'+esc(o.label)+'</option>';
+    }).join("")+'</select>';
+  } else {
+    h+='<input id="'+id+'" data-k="'+f.k+'" type="text" inputmode="decimal" autocomplete="off" value="'+esc(v[f.k]||"")+'">';
+  }
+  if(f.hint) h+='<span class="hint">'+esc(f.hint)+'</span>';
+  return h+'</div>';
+}
+function resumo(c,v){
+  var linhas=["Calculadora Clínica P360 — "+c.nome, new Date().toLocaleString("pt-BR"), ""];
+  c.campos.forEach(function(f){
+    var raw=v[f.k]; if(raw===""||raw===undefined) return;
+    var txt=raw;
+    if(f.tipo==="sel"){ var o=f.op.filter(function(x){return String(x.v)===String(raw);})[0]; txt=o?o.label:raw;
+      if(String(raw)==="0" && /^(Não)$/.test(txt)) return; }
+    linhas.push("  "+f.label+(f.u?" ("+f.u+")":"")+": "+txt);
+  });
+  linhas.push("");
+  var falta=faltando(c,v);
+  if(falta.length){ linhas.push("  Sem resultado — faltam: "+falta.join(", ")); }
+  else{
+    var r=null; try{ r=c.calc(v); }catch(e){}
+    if(r){
+      linhas.push("  "+r.rotulo+": "+r.valor+(r.unidade?" "+r.unidade:"")+" — "+r.interp);
+      (r.detalhe||[]).forEach(function(d){ linhas.push("    "+d.l+": "+d.v); });
+    }
+  }
+  linhas.push("", "Fórmula: "+c.formula.replace(/\n/g,"\n         "), "Fonte: "+c.fonte,
+              "Apoio ao cálculo; confira antes de usar.");
+  return linhas.join("\n");
+}
+function secaoDados(c,v){
+  var comuns=c.campos.filter(function(f){return !f.crit;}),
+      crits=c.campos.filter(function(f){return f.crit;});
+  var h="";
+  if(comuns.length) h+='<div class="fields-h">Dados</div><div class="fields">'+
+      comuns.map(function(f){return campo(c,f,v);}).join("")+'</div>';
+  if(crits.length) h+='<div class="fields-h">'+(comuns.length?"Critérios":"Dados")+'</div><div class="crit-list">'+
+      crits.map(function(f){return criterio(c,f,v);}).join("")+'</div>';
+  return h;
+}
+function pintarFolha(){
+  var c=byId(atual), v=vals[c.id];
+  var h='<h1>'+esc(c.nome)+'</h1><p class="sheet-sub">'+esc(c.sub)+'</p>'+
+        resultado(c,v)+
+        secaoDados(c,v)+
+        '<div class="origin"><div class="formula">'+esc(c.formula)+'</div>'+
+        '<p class="source">'+esc(c.fonte)+'</p></div>'+
+        '<div class="acts"><button class="act" id="btn-resumo">Gerar resumo em texto</button>'+
+        '<button class="act" id="btn-limpar">Limpar campos</button>'+
+        '<span class="act-note" id="act-note"></span></div>';
+  var sheet=document.getElementById("sheet");
+  sheet.innerHTML=h;
+
+  Array.prototype.forEach.call(sheet.querySelectorAll("[data-k]"),function(el){
+    var ev=el.tagName==="SELECT"?"change":"input";
+    el.addEventListener(ev,function(){
+      vals[c.id][el.getAttribute("data-k")]=el.value;
+      var foco=document.activeElement, id=foco?foco.id:null, pos=null;
+      if(foco && foco.tagName==="INPUT" && foco.selectionStart!==undefined) pos=foco.selectionStart;
+      pintarFolha();
+      if(id){ var novo=document.getElementById(id);
+        if(novo){ novo.focus(); if(pos!==null && novo.setSelectionRange) try{ novo.setSelectionRange(pos,pos); }catch(e){} } }
+    });
+  });
+  document.getElementById("btn-limpar").addEventListener("click",function(){
+    c.campos.forEach(function(f){ vals[c.id][f.k]= f.tipo==="sel" ? f.op[0].v : (f.valor!==undefined?f.valor:""); });
+    pintarFolha();
+  });
+  document.getElementById("btn-resumo").addEventListener("click",function(){
+    var texto=resumo(c,vals[c.id]);
+    var velho=document.getElementById("resumo-box");
+    if(velho) velho.remove();
+    var ta=document.createElement("textarea");
+    ta.className="resumo"; ta.id="resumo-box"; ta.readOnly=true; ta.value=texto;
+    ta.setAttribute("aria-label","Resumo do cálculo em texto");
+    document.querySelector(".acts").insertAdjacentElement("afterend",ta);
+    ta.focus(); ta.select();
+    var nota=document.getElementById("act-note");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(function(){ nota.textContent="Resumo copiado."; })
+        .catch(function(){ nota.textContent="Texto selecionado — copie com Ctrl+C."; });
+    } else nota.textContent="Texto selecionado — copie com Ctrl+C.";
+  });
+}
+document.getElementById("q").addEventListener("input",pintarNav);
+pintarNav(); pintarFolha();
+</script>
