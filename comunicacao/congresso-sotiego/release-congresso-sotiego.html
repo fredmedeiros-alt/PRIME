@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dez trabalhos da UTI do Hospital Municipal Milton Pessoa Morbeck aprovados no Congresso Goiano de Terapia Intensiva</title>
+<style>
+  @font-face{font-family:'SS4';src:url('fonts/serif-400.ttf') format('truetype');font-weight:400}
+  @font-face{font-family:'SS4';src:url('fonts/serif-600.ttf') format('truetype');font-weight:600}
+  @font-face{font-family:'SS4';src:url('fonts/serif-700.ttf') format('truetype');font-weight:700}
+  @font-face{font-family:'INT';src:url('fonts/inter-400.ttf') format('truetype');font-weight:400}
+  @font-face{font-family:'INT';src:url('fonts/inter-500.ttf') format('truetype');font-weight:500}
+  @font-face{font-family:'INT';src:url('fonts/inter-600.ttf') format('truetype');font-weight:600}
+  @font-face{font-family:'INT';src:url('fonts/inter-700.ttf') format('truetype');font-weight:700}
+
+  :root{
+    --ink:#14262E; --ink-soft:#3C5560;
+    --deep:#0E4A5A; --teal:#1B7C8E; --gold:#A9803F;
+    --rule:#D5DFE2; --tint:#F2F7F8; --tint2:#E3EEF0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff}
+  body{font-family:'SS4',Georgia,serif;color:var(--ink)}
+
+  @page{size:A4;margin:0}
+  .page{position:relative;width:210mm;height:297mm;padding:14mm 18mm 16mm;
+    overflow:hidden;page-break-after:always}
+  .page:last-child{page-break-after:auto}
+
+  /* cabeçalho institucional */
+  .topband{height:3.2mm;display:flex;margin:-14mm -18mm 0}
+  .topband i{display:block;height:100%}
+  .topband i:nth-child(1){flex:6;background:var(--deep)}
+  .topband i:nth-child(2){flex:2;background:var(--teal)}
+  .topband i:nth-child(3){flex:1;background:var(--gold)}
+
+  .masthead{display:flex;align-items:flex-end;justify-content:space-between;
+    padding:5.5mm 0 3mm;border-bottom:.5pt solid var(--rule)}
+  .lockup{display:flex;align-items:center;gap:4mm}
+  .crest{width:12mm;height:12mm;border-radius:2px;background:var(--deep);
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-family:'INT';font-weight:700;font-size:8.5pt;line-height:1}
+  .org b{display:block;font-family:'INT';font-size:9.6pt;font-weight:700;letter-spacing:.045em;
+    text-transform:uppercase;color:var(--deep);line-height:1.15}
+  .org span{display:block;font-family:'INT';font-size:7.2pt;font-weight:500;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--ink-soft);margin-top:.9mm}
+  .partner{text-align:right;padding-left:5mm;border-left:.5pt solid var(--rule)}
+  .partner b{display:block;font-family:'INT';font-size:9.6pt;font-weight:700;letter-spacing:.16em;color:var(--deep)}
+  .partner span{display:block;font-family:'INT';font-size:6.8pt;font-weight:500;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--ink-soft);margin-top:.9mm}
+  .docmeta{display:flex;justify-content:space-between;font-family:'INT';font-size:6.9pt;
+    letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);padding-top:2.2mm}
+
+  /* título */
+  .kicker{display:inline-flex;align-items:center;gap:2.5mm;margin:8mm 0 4mm;
+    font-family:'INT';font-size:7.4pt;font-weight:700;letter-spacing:.19em;
+    text-transform:uppercase;color:var(--teal)}
+  .kicker::before{content:"";display:block;width:9mm;height:1.6mm;background:var(--gold)}
+  h1{font-size:23.5pt;line-height:1.13;font-weight:700;letter-spacing:-.012em;
+    margin:0 0 5mm;max-width:170mm;color:var(--deep)}
+  .standfirst{font-size:11.4pt;line-height:1.5;color:var(--ink-soft);margin:0 0 6mm;max-width:162mm}
+  .standfirst b{color:var(--ink);font-weight:600}
+  .dateline{display:flex;gap:4mm;align-items:center;font-family:'INT';font-size:7.4pt;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);
+    border-top:.5pt solid var(--rule);border-bottom:.5pt solid var(--rule);
+    padding:2.6mm 0;margin-bottom:6.5mm}
+  .dateline b{color:var(--deep);font-weight:700}
+  .dateline em{font-style:normal;color:var(--rule)}
+
+  /* números */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 6.5mm;
+    border:.5pt solid var(--rule);background:var(--tint)}
+  .stat{padding:4.2mm 5mm;border-left:.5pt solid var(--rule)}
+  .stat:first-child{border-left:0}
+  .stat u{display:block;text-decoration:none;font-family:'INT';font-size:6.6pt;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:1.5mm}
+  .stat b{display:block;font-size:18pt;font-weight:700;line-height:1;color:var(--deep)}
+  .stat span{display:block;font-family:'INT';font-size:7.5pt;line-height:1.35;color:var(--ink-soft);margin-top:1.5mm}
+
+  /* corpo em duas colunas */
+  .body,.cols{column-count:2;column-gap:8mm;column-fill:auto}
+  .body p,.cols p{font-size:10pt;line-height:1.52;margin:0 0 3.4mm;text-align:left}
+  .body p.lead{font-size:10.8pt;line-height:1.48}
+  .body p.lead::first-letter{font-size:30pt;font-weight:700;float:left;line-height:.84;
+    padding:1mm 2mm 0 0;color:var(--deep)}
+  h2{font-family:'INT';font-size:8.2pt;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--gold);margin:4.5mm 0 2.4mm;break-after:avoid}
+  .cols h2:first-child{margin-top:0}
+
+  /* destaque */
+  .quote{border-left:2.2mm solid var(--teal);background:var(--tint);padding:4.5mm 6.5mm;margin:0 0 6mm}
+  .quote p{font-size:12pt;line-height:1.4;font-weight:600;color:var(--deep);margin:0}
+  .quote span{display:block;font-family:'INT';font-size:6.9pt;font-weight:600;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--ink-soft);margin-top:3.2mm}
+
+  /* caixas */
+  .grid2{display:grid;grid-template-columns:1.06fr 1fr;gap:6mm;margin-bottom:6mm;align-items:stretch}
+  .card{border:.5pt solid var(--rule);padding:5mm 5.5mm}
+  .card.fill{background:var(--tint);border-color:var(--tint2)}
+  .card h3{font-family:'INT';font-size:7.5pt;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--deep);margin:0 0 3.2mm;padding-bottom:2mm;border-bottom:.5pt solid var(--rule)}
+  .card p{font-size:9.3pt;line-height:1.48;margin:0 0 2.4mm;text-align:left}
+  .card p:last-child{margin-bottom:0}
+  dl{margin:0;font-size:8.8pt}
+  dl div{display:flex;gap:2.5mm;padding:1.25mm 0;border-bottom:.4pt dotted var(--rule)}
+  dl div:last-child{border-bottom:0;padding-bottom:0}
+  dt{font-family:'INT';font-size:6.8pt;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-soft);flex:0 0 19mm;padding-top:.5mm}
+  dd{margin:0;flex:1;line-height:1.38}
+  .fill-in{background:#FFF3D6;border-bottom:.7pt solid var(--gold);padding:0 1mm;
+    font-family:'INT';font-size:7.8pt;font-weight:600;color:#7A5A20}
+
+  /* assinatura */
+  .signature{border-top:1.2pt solid var(--deep);padding-top:4.5mm}
+  .siglock{display:flex;align-items:baseline;gap:3mm;flex-wrap:wrap;margin-bottom:2.2mm}
+  .siglock b{font-family:'INT';font-size:10.6pt;font-weight:700;color:var(--deep)}
+  .siglock i{font-family:'INT';font-size:10.6pt;font-weight:400;color:var(--gold);font-style:normal}
+  .pillars{font-family:'INT';font-size:8.4pt;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--teal);margin-bottom:1.8mm}
+  .purpose{font-size:9.8pt;line-height:1.45;color:var(--ink-soft);margin:0;max-width:150mm}
+
+  /* rodapé */
+  .foot{position:absolute;left:18mm;right:18mm;bottom:7mm;display:flex;justify-content:space-between;
+    align-items:center;border-top:.5pt solid var(--rule);padding-top:2.2mm;
+    font-family:'INT';font-size:6.6pt;letter-spacing:.1em;text-transform:uppercase;color:#7D939B}
+  .foot b{color:var(--deep);font-weight:600}
+
+  .note{border:.5pt dashed var(--gold);background:#FFFBF2;padding:3mm 4.5mm;margin-top:4.5mm}
+  .note b{display:block;font-family:'INT';font-size:7.1pt;font-weight:700;letter-spacing:.13em;
+    text-transform:uppercase;color:#8A6520;margin-bottom:1.6mm}
+  .note p{font-family:'INT';font-size:7.4pt;line-height:1.45;margin:0;color:#6B5426}
+</style>
+</head>
+<body>
+
+<!-- ===================== PÁGINA 1 ===================== -->
+<section class="page">
+  <div class="topband"><i></i><i></i><i></i></div>
+  <div class="masthead">
+    <div class="lockup">
+      <div class="crest">UTI</div>
+      <div class="org">
+        <b>Hospital Municipal Milton Pessoa Morbeck</b>
+        <span>Unidade de Terapia Intensiva &middot; Barra do Garças &middot; MT</span>
+      </div>
+    </div>
+    <div class="partner"><b>UNIVAR</b><span>Curso de Medicina</span></div>
+  </div>
+  <div class="docmeta">
+    <span>Comunicação institucional &middot; Ensino e pesquisa</span>
+    <span>Congresso Goiano de Terapia Intensiva &middot; SOTIEGO</span>
+  </div>
+
+  <div class="kicker">Produção científica</div>
+
+  <h1>Dez trabalhos da UTI do Hospital Municipal Milton Pessoa Morbeck são aprovados em congresso estadual de Terapia Intensiva</h1>
+
+  <p class="standfirst">Pesquisas nascidas da rotina assistencial da unidade e desenvolvidas em parceria com acadêmicos de Medicina do UNIVAR foram submetidas e aprovadas no <b>Congresso Goiano de Terapia Intensiva</b>, promovido pela SOTIEGO e realizado na sede do CREMEGO, em Goiânia.</p>
+
+  <div class="dateline">
+    <span>Barra do Garças (MT)</span><em>|</em>
+    <span><b>Goiânia (GO)</b></span><em>|</em>
+    <span>Sede do CREMEGO</span><em>|</em>
+    <span class="fill-in">data do evento</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><u>Produção aprovada</u><b>10</b>
+      <span>trabalhos científicos submetidos e aprovados no congresso</span></div>
+    <div class="stat"><u>Origem dos dados</u><b>1 UTI</b>
+      <span>unidade pública, com pesquisa a partir da própria casuística</span></div>
+    <div class="stat"><u>Modelo de trabalho</u><b>3 eixos</b>
+      <span>assistência, ensino e pesquisa integrados no mesmo serviço</span></div>
+  </div>
+
+  <div class="body">
+    <p class="lead">Dez trabalhos científicos desenvolvidos na Unidade de Terapia Intensiva do Hospital Municipal Milton Pessoa Morbeck, em Barra do Garças (MT), foram submetidos e aprovados no Congresso Goiano de Terapia Intensiva, promovido pela SOTIEGO — Sociedade de Terapia Intensiva do Estado de Goiás — e realizado na sede do CREMEGO, em Goiânia. Toda a produção nasceu da integração entre assistência e ensino mantida pelo hospital em parceria com o UNIVAR.</p>
+
+    <p>Profissionais da equipe de Terapia Intensiva do hospital e acadêmicos do curso de Medicina do UNIVAR participaram do encontro, que reuniu especialistas de diferentes serviços para atualização científica, discussão de práticas assistenciais e troca de experiências sobre os principais desafios da Medicina Intensiva.</p>
+
+    <p>O número diz menos do que o percurso que o produziu. Por trás de cada trabalho está a experiência construída à beira do leito: a análise dos resultados da própria unidade, o questionamento científico das rotinas e a busca por uma assistência mais segura, atualizada e baseada em evidências.</p>
+
+    <h2>Um ciclo que começa e termina no paciente</h2>
+
+    <p>Quando um serviço de saúde passa a estudar seus próprios resultados, discutir suas práticas e transformar a experiência assistencial em conhecimento científico, instala-se um ciclo virtuoso: assistir, avaliar, aprender, ensinar e voltar a melhorar a assistência. No centro desse ciclo está sempre o paciente.</p>
+
+    <p>Não se trata, portanto, de produção científica descolada do cuidado: as perguntas nascem da prática e as respostas retornam à beira do leito.</p>
+  </div>
+
+  <div class="foot">
+    <span><b>Hospital Municipal Milton Pessoa Morbeck</b> &middot; UTI &middot; UNIVAR</span>
+    <span>Assistência &middot; Ensino &middot; Ciência</span>
+    <span>Página 1 de 2</span>
+  </div>
+</section>
+
+<!-- ===================== PÁGINA 2 ===================== -->
+<section class="page">
+  <div class="topband"><i></i><i></i><i></i></div>
+  <div class="masthead">
+    <div class="lockup">
+      <div class="crest">UTI</div>
+      <div class="org">
+        <b>Hospital Municipal Milton Pessoa Morbeck</b>
+        <span>Unidade de Terapia Intensiva &middot; Barra do Garças &middot; MT</span>
+      </div>
+    </div>
+    <div class="partner"><b>UNIVAR</b><span>Curso de Medicina</span></div>
+  </div>
+  <div class="docmeta">
+    <span>Comunicação institucional &middot; Ensino e pesquisa</span>
+    <span>Congresso Goiano de Terapia Intensiva &middot; SOTIEGO</span>
+  </div>
+
+  <div class="cols" data-fit="1" style="margin-top:6mm;height:70mm">
+    <h2>A universidade dentro do SUS</h2>
+
+    <p>A participação no congresso reforça a importância da parceria entre o hospital e o UNIVAR, que aproxima a formação médica da realidade do SUS e coloca os acadêmicos, desde a graduação, em um ambiente no qual assistência, educação e pesquisa caminham juntas.</p>
+
+    <p>Para o aluno, significa aprender Medicina para além dos livros: acompanhar casos reais, participar da discussão clínica e compreender o valor da pesquisa. Para os profissionais, significa educação continuada e troca com especialistas de outros serviços. Para a instituição, amadurecimento assistencial e científico. E, para a população, uma equipe que busca um cuidado mais qualificado, seguro e alinhado às melhores evidências.</p>
+
+    <p>A aprovação de dez trabalhos em um congresso estadual é, nesse contexto, um marco para um projeto em construção e um indicativo de maturidade de um serviço público de terapia intensiva do interior.</p>
+  </div>
+
+  <div class="quote">
+    <p>É o conhecimento produzido dentro do SUS ultrapassando as paredes da UTI, chegando à universidade e sendo compartilhado com a comunidade científica.</p>
+    <span>Equipe de Terapia Intensiva &middot; Hospital Municipal Milton Pessoa Morbeck</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Ficha do evento</h3>
+      <dl>
+        <div><dt>Evento</dt><dd>Congresso Goiano de Terapia Intensiva</dd></div>
+        <div><dt>Promoção</dt><dd>SOTIEGO — Soc. de Terapia Intensiva do Estado de Goiás</dd></div>
+        <div><dt>Local</dt><dd>Sede do CREMEGO — Goiânia (GO)</dd></div>
+        <div><dt>Data</dt><dd><span class="fill-in">preencher</span></dd></div>
+        <div><dt>Participação</dt><dd>Equipe da UTI do HMMPM e acadêmicos de Medicina do UNIVAR</dd></div>
+        <div><dt>Produção</dt><dd>10 trabalhos submetidos e aprovados</dd></div>
+      </dl>
+    </div>
+    <div class="card fill" style="border-left:2.2mm solid var(--gold)">
+      <h3>Reconhecimento institucional</h3>
+      <p>Resultados como este não se sustentam sem decisão institucional. A abertura da UTI ao ensino e à pesquisa — com o apoio da gestão do hospital e o compromisso do UNIVAR com a formação de seus acadêmicos — tornou o serviço um espaço de aprendizado sem afastá-lo de sua função primeira: cuidar de pessoas.</p>
+      <p>É esse investimento — em preceptoria, método e discussão clínica — que retorna em qualificação da equipe e em segurança para o paciente do SUS.</p>
+    </div>
+  </div>
+
+  <div class="signature">
+    <div class="siglock"><b>Hospital Municipal Milton Pessoa Morbeck</b><i>+</i><b>UNIVAR</b></div>
+    <div class="pillars">Assistência &middot; Ensino &middot; Ciência</div>
+    <p class="purpose">Diferentes pilares unidos por um mesmo propósito: cuidar cada vez melhor das pessoas.</p>
+  </div>
+
+  <div class="note">
+    <b>Nota de edição — remover antes da divulgação</b>
+    <p>Campo em amarelo a confirmar: data do congresso. Recomenda-se acrescentar, antes da divulgação, o número de profissionais e acadêmicos participantes, o nome e a função do coordenador da UTI e do preceptor responsável, as linhas temáticas dos dez trabalhos e uma declaração atribuída (gestão hospitalar ou coordenação do curso de Medicina).</p>
+  </div>
+
+  <div class="foot">
+    <span><b>Hospital Municipal Milton Pessoa Morbeck</b> &middot; UTI &middot; UNIVAR</span>
+    <span>Assistência &middot; Ensino &middot; Ciência</span>
+    <span>Página 2 de 2</span>
+  </div>
+</section>
+
+<script>
+document.fonts.ready.then(function(){
+  var MM = 96/25.4;
+  document.querySelectorAll('.page').forEach(function(pg){
+    var b = pg.querySelector('.body'), foot = pg.querySelector('.foot');
+    if(!b || !foot) return;
+    var top = b.getBoundingClientRect().top;
+    var bottom = foot.getBoundingClientRect().top - 3*MM;
+    b.style.height = Math.max(0, bottom - top) + 'px';
+  });
+  var report = [];
+  document.querySelectorAll('.body,.cols').forEach(function(c,i){
+    report.push('col-block ' + i + ': scrollW=' + Math.round(c.scrollWidth) + ' clientW=' + Math.round(c.clientWidth));
+  });
+  document.querySelectorAll('.page').forEach(function(pg,i){
+    report.push('page ' + (i+1) + ': scrollH=' + Math.round(pg.scrollHeight) + ' clientH=' + Math.round(pg.clientHeight));
+  });
+  document.title = report.join(' | ');
+});
+</script>
+</body>
+</html>
