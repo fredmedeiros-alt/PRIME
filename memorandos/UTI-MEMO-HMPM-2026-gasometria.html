@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Memorando — Indisponibilidade de gasometria e suspensão de admissões na UTI Adulto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap">
+<style>
+:root{
+  --marinho:#001A42; --marinho-2:#0F2C5C; --ambar:#FFB500;
+  --ground:#F4F6FA; --surface:#FFFFFF; --surface-2:#EDF1F7;
+  --linha:#D9E0EB; --linha-forte:#B9C4D4;
+  --tinta:#0E1420; --tinta-2:#4C5769; --tinta-3:#77839A;
+  --bloqueio:#9B2226; --bloqueio-bg:#F8E4E4;
+  --espera:#8A5A00; --espera-bg:#FBEFD6;
+  --ok:#16704A; --ok-bg:#E3F1EA;
+}
+@page{size:A4; margin:12mm 15mm 13mm}
+*{box-sizing:border-box}
+html{background:var(--ground)}
+body{margin:0; color:var(--tinta); font-family:"IBM Plex Sans",system-ui,sans-serif; font-size:9.4pt; line-height:1.4; -webkit-font-smoothing:antialiased; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+.folha{max-width:210mm; margin:24px auto; background:var(--surface); padding:16mm 17mm 18mm; box-shadow:0 2px 14px rgba(0,26,66,.10)}
+@media print{html{background:#fff}.folha{margin:0; padding:0; box-shadow:none; max-width:none}}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif; margin:0; color:var(--marinho); text-wrap:balance}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+p{margin:0 0 5pt; text-align:justify; hyphens:auto}
+
+/* cabeçalho */
+.topo{border-top:4px solid var(--ambar); padding-top:11pt; display:flex; justify-content:space-between; align-items:flex-end; gap:16pt; border-bottom:2px solid var(--marinho); padding-bottom:9pt}
+.eyebrow{font-size:7.8pt; letter-spacing:.13em; text-transform:uppercase; color:var(--tinta-3); font-weight:600; margin:0 0 4pt}
+h1{font-size:21pt; line-height:1.1; letter-spacing:.01em}
+.tipo{font-size:9.5pt; color:var(--tinta-2); margin-top:3pt}
+.stamp{text-align:right; font-size:8.6pt; color:var(--tinta-3); line-height:1.65; white-space:nowrap}
+.stamp b{color:var(--tinta); font-weight:600}
+.urg{display:inline-block; background:var(--bloqueio); color:#fff; font-size:7.6pt; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:2.5pt 8pt; border-radius:3pt; margin-bottom:4pt}
+
+/* cabeçalho do memorando */
+table.meta{width:100%; border-collapse:collapse; margin:10pt 0 4pt; font-size:9.6pt}
+table.meta th{width:62pt; text-align:left; vertical-align:top; padding:4pt 8pt 4pt 0; font-size:7.8pt; letter-spacing:.1em; text-transform:uppercase; color:var(--marinho-2); font-weight:700}
+table.meta td{padding:3pt 0; vertical-align:top; border-bottom:1px solid var(--linha)}
+table.meta tr:last-child td{border-bottom:none}
+ol.para{margin:0; padding-left:14pt; columns:2; column-gap:18pt}
+ol.para li{break-inside:avoid; margin-bottom:1.5pt}
+ol.para li span{color:var(--tinta-2)}
+.assunto{font-weight:600; color:var(--marinho)}
+
+/* painel */
+.painel{display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid var(--linha); border-radius:6pt; overflow:hidden; margin:8pt 0 9pt}
+.kpi{padding:6pt 9pt; border-right:1px solid var(--linha); background:var(--surface-2)}
+.kpi:last-child{border-right:none}
+.kpi .n{font-family:"IBM Plex Mono",monospace; font-size:16pt; font-weight:600; color:var(--marinho); line-height:1.1}
+.kpi .l{font-size:7.9pt; color:var(--tinta-2); line-height:1.3; margin-top:2pt}
+.kpi.alerta{background:var(--bloqueio-bg)}
+.kpi.alerta .n{color:var(--bloqueio)}
+.kpi.atencao{background:var(--espera-bg)}
+.kpi.atencao .n{color:var(--espera)}
+
+/* seções */
+h2{font-size:11.6pt; padding-bottom:3pt; border-bottom:1px solid var(--linha-forte); margin:9pt 0 5pt; break-after:avoid; display:flex; gap:7pt; align-items:baseline}
+h2 .num{font-family:"IBM Plex Mono",monospace; font-size:9pt; color:var(--surface); background:var(--marinho); padding:1pt 6pt; border-radius:3pt}
+ul.lista{margin:2pt 0 7pt; padding-left:14pt}
+ul.lista li{margin-bottom:2pt}
+
+.decisao{border:1px solid var(--bloqueio); border-left:4px solid var(--bloqueio); background:var(--bloqueio-bg); border-radius:5pt; padding:8pt 11pt; margin:7pt 0 8pt; break-inside:avoid}
+.decisao h3{font-size:10.4pt; color:var(--bloqueio); margin-bottom:3pt}
+.decisao p{margin:0; color:var(--tinta)}
+
+/* fluxo */
+.fluxo{display:grid; grid-template-columns:repeat(4,1fr); gap:6pt; margin:6pt 0 8pt; break-inside:avoid}
+.passo{border:1px solid var(--linha); border-top:3px solid var(--marinho); border-radius:4pt; padding:5pt 7pt; background:var(--surface); font-size:8.5pt; line-height:1.35; position:relative}
+.passo .p{font-family:"IBM Plex Mono",monospace; font-size:7.6pt; font-weight:600; color:var(--marinho-2); letter-spacing:.06em; text-transform:uppercase; display:block; margin-bottom:2pt}
+.passo b{color:var(--marinho)}
+.nota{font-size:8.8pt; color:var(--tinta-2); background:var(--surface-2); border-radius:4pt; padding:6pt 9pt; margin:4pt 0 8pt}
+
+table.prio{width:100%; border-collapse:collapse; font-size:8.9pt; margin:4pt 0 8pt; break-inside:avoid}
+table.prio th{background:var(--marinho); color:#fff; text-align:left; font-size:7.6pt; letter-spacing:.07em; text-transform:uppercase; padding:4pt 7pt}
+table.prio td{padding:3pt 7pt; border-bottom:1px solid var(--linha); vertical-align:top}
+table.prio tr:nth-child(even) td{background:var(--surface-2)}
+
+/* assinatura */
+.assina{margin:4pt 0 0; display:flex; justify-content:space-between; align-items:flex-end; gap:20pt; break-inside:avoid}
+.local{font-size:9.6pt; color:var(--tinta-2)}
+.sig{text-align:center; min-width:220pt}
+.sig .linha{border-top:1px solid var(--tinta); margin:18pt 0 3pt}
+.sig b{font-family:"IBM Plex Serif",serif; color:var(--marinho); font-size:10.6pt}
+.sig small{display:block; color:var(--tinta-2); font-size:8.6pt; line-height:1.4}
+
+/* ciência */
+.ciencia{break-before:page; margin-top:0}
+table.cie{width:100%; border-collapse:collapse; font-size:8.8pt; margin-top:6pt}
+table.cie th{background:var(--marinho); color:#fff; text-align:left; font-size:7.5pt; letter-spacing:.07em; text-transform:uppercase; padding:5pt 7pt}
+table.cie td{border-bottom:1px solid var(--linha); padding:0 7pt; height:38pt; vertical-align:middle}
+table.cie td:first-child{width:38%}
+table.cie td small{display:block; color:var(--tinta-3); font-size:7.8pt}
+.rodape{margin-top:14pt; padding-top:6pt; border-top:1px solid var(--linha); font-size:7.6pt; color:var(--tinta-3); display:flex; justify-content:space-between; gap:10pt}
+.preencher{background:var(--espera-bg); color:var(--espera); padding:0 3pt; border-radius:2pt}
+</style>
+</head>
+<body>
+<div class="folha">
+
+<header class="topo">
+  <div>
+    <p class="eyebrow">Hospital Milton Pessoa Morbeck · UTI Adulto · CNES 2395886</p>
+    <h1>Memorando</h1>
+    <div class="tipo">Comunicação de evento crítico assistencial · Ciência e providências</div>
+  </div>
+  <div class="stamp">
+    <span class="urg">Urgente</span><br>
+    Nº <b class="mono">UTI-MEMO-HMPM-2026-<span class="preencher">___</span></b><br>
+    Emitido em <b>12/12/2026</b>, plantão noturno<br>
+    Coordenação Médica da UTI Adulto
+  </div>
+</header>
+
+<table class="meta">
+  <tr><th>Para</th><td>
+    <ol class="para">
+      <li><b>Dra. Poliana</b> <span>— Secretária Municipal de Saúde</span></li>
+      <li><b>Nilvaci</b> <span>— Diretora Administrativa</span></li>
+      <li><b>Giovanni</b> <span>— Gestor Hospitalar</span></li>
+      <li><b>Dr. Diego Gabriel Monção</b> <span>— Responsável Técnico / Diretoria Técnica</span></li>
+      <li><b>Gabriel</b> <span>— Escritório Regional de Saúde</span></li>
+      <li><b>Enfª Poliana</b> <span>— Responsável Técnica de Enfermagem</span></li>
+      <li><b>Ingrid</b> <span>— Responsável Técnica da Fisioterapia da UTI</span></li>
+      <li><b>Equipe médica plantonista</b> <span>— UTI Adulto / HMPM</span></li>
+      <li><b>Equipe médica plantonista</b> <span>— Hospital Med Barra</span></li>
+    </ol>
+  </td></tr>
+  <tr><th>De</th><td>Dr. Frederico Medeiros — Coordenação Médica da UTI Adulto / HMPM</td></tr>
+  <tr><th>Assunto</th><td class="assunto">Indisponibilidade de cartuchos de gasometria arterial, suspensão temporária de novas admissões na UTI Adulto e fluxo de contingência com o Hospital Med Barra</td></tr>
+</table>
+
+<div class="painel">
+  <div class="kpi"><div class="n">10</div><div class="l">pacientes internados · UTI em capacidade máxima</div></div>
+  <div class="kpi atencao"><div class="n">7</div><div class="l">em ventilação mecânica invasiva, com sedoanalgesia contínua</div></div>
+  <div class="kpi alerta"><div class="n">0</div><div class="l">cartuchos de gasometria disponíveis na unidade</div></div>
+  <div class="kpi atencao"><div class="n">15</div><div class="l">amostras ofertadas pelo Hospital Med Barra (consórcio)</div></div>
+</div>
+
+<p>Prezados(as),</p>
+<p>Pelo presente, a Coordenação Médica da UTI Adulto do Hospital Milton Pessoa Morbeck vem dar <b>ciência formal</b> dos fatos ocorridos no plantão noturno de hoje, das medidas adotadas para preservar a segurança dos pacientes internados e das providências que solicitamos às instâncias competentes.</p>
+
+<h2><span class="num">1</span>Dos fatos</h2>
+<p>No período noturno de 12/12/2026 ocorreu, <b>mais uma vez</b>, o esgotamento dos cartuchos do analisador de gasometria da unidade. Embora a necessidade de reposição tenha sido sinalizada previamente pela via administrativa, não foi possível providenciar novo cartucho em tempo hábil, e a UTI encontra-se, neste momento, <b>sem capacidade de realizar gasometria arterial</b>.</p>
+<p>O laboratório foi consultado na pessoa de sua responsável, <b>Milren</b>, que informou ser pouco provável a obtenção de novo cartucho já no dia seguinte, sendo provável que a indisponibilidade se estenda por <b>todo o final de semana</b>.</p>
+<p>Como alternativa, foi proposta a realização dos exames por meio do consórcio com o <b>Hospital Med Barra</b>, que dispõe de gasometria 24 horas. Aquele hospital, contudo, informou dispor de apenas <b>15 amostras</b>, em razão de estar em processo de troca do prestador de serviço laboratorial: o atual prestador, <b>Laboratório Pasteur</b>, entende não ser vantajoso adquirir novo cartucho, uma vez que deixará de prestar serviço àquela instituição.</p>
+
+<h2><span class="num">2</span>Do impacto assistencial</h2>
+<p>A UTI opera em sua capacidade máxima, com <b>10 pacientes internados</b>, dos quais <b>7 em ventilação mecânica invasiva</b>, com demanda praticamente contínua de sedativos e analgésicos. A gasometria arterial é o exame que orienta o ajuste dos parâmetros ventilatórios, a correção de distúrbios ácido-base e de oxigenação e, sobretudo, a definição do <b>momento seguro para o desmame da sedoanalgesia e da ventilação mecânica</b>.</p>
+<p>Sem esse exame disponível de forma regular, decisões clínicas críticas passam a ser tomadas sem o grau de certeza e de confiança exigido, expondo os pacientes a <b>situação de risco e insegurança assistencial</b>. Admitir novos pacientes graves nessas condições ampliaria esse risco a pessoas que ainda não estão sob nossos cuidados.</p>
+
+<h2><span class="num">3</span>Das medidas adotadas</h2>
+<div class="decisao">
+  <h3>Suspensão temporária de novas admissões na UTI Adulto</h3>
+  <p>A partir desta data, ficam <b>suspensas as novas internações na UTI Adulto</b>. À medida que os pacientes atualmente internados receberem alta, os respectivos leitos permanecerão <b>bloqueados para novas admissões</b> até o restabelecimento regular do exame de gasometria na unidade. Os pacientes já internados seguem com assistência integral.</p>
+</div>
+
+<p><b>Fluxo de contingência com o Hospital Med Barra</b>, acordado para atender os pacientes internados:</p>
+<div class="fluxo">
+  <div class="passo"><span class="p">Passo 1</span>O <b>médico plantonista</b> indica o exame e preenche a <b>solicitação manual</b> de gasometria, com identificação completa e justificativa clínica.</div>
+  <div class="passo"><span class="p">Passo 2</span>Coleta da amostra arterial pela equipe, conforme rotina, com identificação e acondicionamento para transporte.</div>
+  <div class="passo"><span class="p">Passo 3</span>Solicitação e amostra encaminhadas à <b>Diretora Administrativa Nilvaci</b>, que providencia o <b>despacho</b> ao Hospital Med Barra.</div>
+  <div class="passo"><span class="p">Passo 4</span>Resultado recebido é comunicado ao plantonista e registrado em prontuário, com horário de coleta e de liberação.</div>
+</div>
+<p class="nota">Como as amostras disponíveis são <b>limitadas a 15</b>, a Coordenação orienta que cada solicitação seja criteriosa e registrada em controle único na unidade (data, paciente, indicação, solicitante), para que a equipe acompanhe o saldo restante ao longo do final de semana.</p>
+
+<table class="prio">
+  <thead><tr><th style="width:24%">Prioridade</th><th>Situações orientadoras (a critério do plantonista)</th></tr></thead>
+  <tbody>
+    <tr><td><b>Alta</b></td><td>Piora respiratória ou hemodinâmica em ventilação mecânica; suspeita de distúrbio ácido-base grave; hipoxemia refratária; após ajuste ventilatório relevante.</td></tr>
+    <tr><td><b>Decisão terapêutica</b></td><td>Avaliação para extubação, progressão do desmame ventilatório e da redução de sedoanalgesia.</td></tr>
+    <tr><td><b>Evitar</b></td><td>Exames de rotina sem pergunta clínica definida; valorizar monitorização não invasiva (SpO₂, capnografia, quando disponível) e exame clínico seriado.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">4</span>Das providências solicitadas</h2>
+<ul class="lista">
+  <li><b>Secretaria Municipal de Saúde, Diretoria Administrativa e Gestão Hospitalar:</b> aquisição em <b>caráter de urgência</b> de cartuchos de gasometria e definição de <b>estoque mínimo de segurança</b> com reposição programada, de modo que a recorrência deste evento não se repita.</li>
+  <li><b>Escritório Regional de Saúde:</b> ciência da suspensão temporária de admissões na UTI Adulto/HMPM, para fins de <b>regulação de leitos</b> e redirecionamento de pacientes enquanto perdurar a medida.</li>
+  <li><b>Diretoria Técnica:</b> ciência e respaldo institucional à medida adotada, bem como apoio na interlocução com o Hospital Med Barra e com o laboratório durante a transição de prestador.</li>
+  <li><b>Responsáveis Técnicas de Enfermagem e de Fisioterapia:</b> divulgação do fluxo de contingência às respectivas equipes e apoio na coleta, identificação e controle das amostras.</li>
+  <li><b>Equipes médicas plantonistas (HMPM e Hospital Med Barra):</b> observância do fluxo acima e uso criterioso das amostras disponíveis.</li>
+</ul>
+
+<h2><span class="num">5</span>Da vigência</h2>
+<p>A suspensão de novas admissões vigora a partir desta data e será <b>reavaliada diariamente</b> pela Coordenação Médica da UTI, sendo revogada tão logo seja restabelecida a realização regular de gasometria na unidade, o que será comunicado por novo memorando a todos os destinatários. Reafirmando nosso compromisso com uma assistência segura e de qualidade, colocamo-nos à disposição para quaisquer esclarecimentos.</p>
+
+<div class="assina">
+  <div class="local">Atenciosamente,<br>Hospital Milton Pessoa Morbeck, 12 de dezembro de 2026.</div>
+  <div class="sig">
+    <div class="linha"></div>
+    <b>Dr. Frederico Medeiros</b>
+    <small>Coordenação Médica · UTI Adulto<br>Hospital Milton Pessoa Morbeck · CRM <span class="preencher">______</span></small>
+  </div>
+</div>
+
+<section class="ciencia">
+  <header class="topo" style="margin-bottom:8pt">
+    <div>
+      <p class="eyebrow">Hospital Milton Pessoa Morbeck · UTI Adulto · CNES 2395886</p>
+      <h1 style="font-size:16pt">Termo de ciência</h1>
+      <div class="tipo">Referente ao memorando nº UTI-MEMO-HMPM-2026-___ · Indisponibilidade de gasometria e suspensão de admissões</div>
+    </div>
+    <div class="stamp">Anexo único<br>Emitido em <b>12/12/2026</b></div>
+  </header>
+  <p>Declaro ter tomado ciência dos fatos, das medidas adotadas e do fluxo de contingência descritos no memorando acima.</p>
+  <table class="cie">
+    <thead><tr><th>Destinatário</th><th style="width:20%">Data / hora</th><th>Assinatura / carimbo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Dra. Poliana</b><small>Secretária Municipal de Saúde</small></td><td></td><td></td></tr>
+      <tr><td><b>Nilvaci</b><small>Diretora Administrativa</small></td><td></td><td></td></tr>
+      <tr><td><b>Giovanni</b><small>Gestor Hospitalar</small></td><td></td><td></td></tr>
+      <tr><td><b>Dr. Diego Gabriel Monção</b><small>Responsável Técnico / Diretoria Técnica</small></td><td></td><td></td></tr>
+      <tr><td><b>Gabriel</b><small>Escritório Regional de Saúde</small></td><td></td><td></td></tr>
+      <tr><td><b>Enfª Poliana</b><small>Responsável Técnica de Enfermagem</small></td><td></td><td></td></tr>
+      <tr><td><b>Ingrid</b><small>Responsável Técnica da Fisioterapia da UTI</small></td><td></td><td></td></tr>
+      <tr><td><b>Milren</b><small>Responsável pelo Laboratório</small></td><td></td><td></td></tr>
+      <tr><td><b>Médico(a) plantonista</b><small>UTI Adulto / HMPM</small></td><td></td><td></td></tr>
+      <tr><td><b>Médico(a) plantonista</b><small>UTI Adulto / HMPM</small></td><td></td><td></td></tr>
+      <tr><td><b>Médico(a) plantonista</b><small>Hospital Med Barra</small></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="rodape"><span>Coordenação Médica da UTI Adulto · Hospital Milton Pessoa Morbeck</span><span>Documento de circulação interna e institucional</span></div>
+</section>
+
+</div>
+</body>
+</html>
